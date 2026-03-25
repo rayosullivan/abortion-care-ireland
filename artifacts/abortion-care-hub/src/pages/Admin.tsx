@@ -1,0 +1,225 @@
+import { useState } from "react";
+import { FileText, Plus, Database, ShieldCheck, Check, ExternalLink, RefreshCw } from "lucide-react";
+import { useListSources } from "@workspace/api-client-react";
+
+export default function Admin() {
+  const [showAdd, setShowAdd] = useState(false);
+  const [form, setForm] = useState({ title: "", organisation: "", url: "", category: "Official guidance", type: "HTML", tier: 1, audience: "both" });
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const { data: sources, isLoading, refetch } = useListSources();
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await fetch("/api/admin/sources", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      setSaved(true);
+      setShowAdd(false);
+      setForm({ title: "", organisation: "", url: "", category: "Official guidance", type: "HTML", tier: 1, audience: "both" });
+      refetch();
+      setTimeout(() => setSaved(false), 3000);
+    } catch (err) {
+      console.error("Failed to save source", err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div>
+          <h1 className="text-2xl font-bold flex items-center gap-3">
+            <Database className="w-7 h-7 text-primary" />
+            Source Ingestion Dashboard
+          </h1>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Manage the official documents that power the AI knowledge base.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          {saved && (
+            <span className="text-sm text-green-600 font-semibold flex items-center gap-1.5">
+              <Check className="w-4 h-4" /> Saved
+            </span>
+          )}
+          <button
+            onClick={() => refetch()}
+            className="p-2 rounded-xl border border-border bg-card hover:bg-secondary transition-colors"
+            title="Refresh"
+          >
+            <RefreshCw className="w-4 h-4 text-muted-foreground" />
+          </button>
+          <button
+            onClick={() => setShowAdd(!showAdd)}
+            className="bg-primary text-primary-foreground px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 text-sm"
+          >
+            <Plus className="w-4 h-4" /> Add New Source
+          </button>
+        </div>
+      </div>
+
+      {showAdd && (
+        <div className="bg-card border border-border p-5 rounded-3xl shadow-xl mb-8">
+          <h2 className="text-lg font-bold mb-5">Ingest Document</h2>
+          <form className="grid grid-cols-1 md:grid-cols-2 gap-4" onSubmit={handleSave}>
+            <div>
+              <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
+                Title *
+              </label>
+              <input
+                type="text"
+                required
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
+                placeholder="e.g. Clinical Guidelines 2024"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
+                Organisation *
+              </label>
+              <input
+                type="text"
+                required
+                value={form.organisation}
+                onChange={(e) => setForm({ ...form, organisation: e.target.value })}
+                className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
+                placeholder="e.g. HSE, RCPI, Irish Statute Book"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
+                URL *
+              </label>
+              <input
+                type="url"
+                required
+                value={form.url}
+                onChange={(e) => setForm({ ...form, url: e.target.value })}
+                className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
+                placeholder="https://..."
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
+                Category
+              </label>
+              <select
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
+              >
+                <option>Official guidance</option>
+                <option>Legislation</option>
+                <option>Patient information</option>
+                <option>Professional guidance</option>
+                <option>Research</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
+                Audience
+              </label>
+              <select
+                value={form.audience}
+                onChange={(e) => setForm({ ...form, audience: e.target.value })}
+                className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
+              >
+                <option value="both">Both (patient & clinician)</option>
+                <option value="patient">Patient</option>
+                <option value="clinician">Clinician</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="md:col-span-2 bg-foreground text-background py-3.5 rounded-xl font-bold hover:bg-foreground/90 transition-colors flex justify-center items-center gap-2 disabled:opacity-60 text-sm"
+            >
+              {saving ? (
+                <div className="w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin" />
+              ) : (
+                <Check className="w-4 h-4" />
+              )}
+              {saving ? "Saving..." : "Save Source"}
+            </button>
+          </form>
+        </div>
+      )}
+
+      <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm">
+        <div className="px-5 py-3.5 border-b border-border bg-secondary/50 font-semibold text-foreground flex items-center gap-2 text-sm">
+          <ShieldCheck className="w-4 h-4 text-primary" /> Active Knowledge Base
+          {sources && (
+            <span className="ml-auto text-muted-foreground font-normal text-xs">
+              {sources.length} source{sources.length !== 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
+        {isLoading && (
+          <div className="p-6 space-y-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-12 bg-secondary rounded-xl animate-pulse" />
+            ))}
+          </div>
+        )}
+        {sources && sources.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b border-border text-xs text-muted-foreground uppercase tracking-wider">
+                  <th className="px-5 py-3 font-semibold">Title</th>
+                  <th className="px-5 py-3 font-semibold">Organisation</th>
+                  <th className="px-5 py-3 font-semibold">Category</th>
+                  <th className="px-5 py-3 font-semibold">Status</th>
+                  <th className="px-5 py-3 font-semibold">Link</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sources.map((src) => (
+                  <tr
+                    key={src.id}
+                    className="border-b border-border/50 hover:bg-secondary/20 transition-colors"
+                  >
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
+                        <span className="font-medium text-foreground text-sm">{src.title}</span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-muted-foreground text-sm">{src.organisation}</td>
+                    <td className="px-5 py-3.5 text-muted-foreground text-sm">{src.category}</td>
+                    <td className="px-5 py-3.5">
+                      <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider">
+                        {src.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      {src.url && (
+                        <a
+                          href={src.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary hover:text-primary/80 transition-colors"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

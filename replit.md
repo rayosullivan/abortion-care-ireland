@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+pnpm workspace monorepo using TypeScript. This workspace contains the **Abortion Care Ireland Education Hub** — a production-quality multilingual educational platform about abortion care in Ireland for patients and clinicians.
 
 ## Stack
 
@@ -14,34 +14,99 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **Build**: esbuild (CJS bundle for API)
+- **Frontend**: React + Vite + TailwindCSS v4
 
 ## Structure
 
 ```text
 artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
-├── lib/                    # Shared libraries
-│   ├── api-spec/           # OpenAPI spec + Orval codegen config
-│   ├── api-client-react/   # Generated React Query hooks
-│   ├── api-zod/            # Generated Zod schemas from OpenAPI
-│   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+├── artifacts/
+│   ├── api-server/           # Express API server (port 8080)
+│   └── abortion-care-hub/    # React + Vite frontend
+├── lib/                      # Shared libraries
+│   ├── api-spec/             # OpenAPI spec + Orval codegen config
+│   ├── api-client-react/     # Generated React Query hooks
+│   ├── api-zod/              # Generated Zod schemas from OpenAPI
+│   └── db/                   # Drizzle ORM schema + DB connection
+├── scripts/                  # Utility scripts
+│   └── src/seed-abortion-care.ts  # DB seed (17 sources, 30 FAQs, 12 topics, 2 meds)
+├── pnpm-workspace.yaml
+├── tsconfig.base.json
+├── tsconfig.json
+└── package.json
 ```
+
+## Abortion Care Ireland Education Hub Features
+
+### Frontend (`artifacts/abortion-care-hub`)
+
+- **Landing page**: Patient/Clinician mode selector, hero section
+- **Chat** (`/chat`): AI assistant with SSE streaming, safety escalation, suggested prompts
+- **Topics** (`/topics`, `/topics/:slug`): 12 educational topic cards + detail pages
+- **Red Flags** (`/redflags`): 3-step symptom checker with urgent symptom detection
+- **Legislation** (`/legislation`): Health (Regulation of Termination of Pregnancy) Act 2018 sections
+- **Medications** (`/medications`): Mifepristone & Misoprostol with full clinical details
+- **FAQs** (`/faqs`): Searchable accordion, filtered by patient/clinician mode
+- **Admin** (`/admin`): Source Ingestion Dashboard — manage 17 knowledge base sources
+- **Persistent UrgentHelpModal**: Emergency contacts (112, My Options 1800 828 010, Samaritans 116 123, Women's Aid 1800 341 900)
+
+### Frontend tech
+- **Routing**: Wouter
+- **State**: Zustand (patient/clinician mode, language, urgentHelpOpen)
+- **i18n**: i18next + react-i18next (en, ga, pl, ro, pt, uk)
+- **Data fetching**: React Query + generated hooks from `@workspace/api-client-react`
+- **Animations**: Framer Motion
+- **Markdown**: react-markdown (for topic detail pages)
+- **Icons**: Lucide React
+
+### API Server (`artifacts/api-server`)
+
+Routes at `/api`:
+- `GET /api/health` — health check
+- `POST /api/conversations` — create conversation
+- `GET /api/conversations/:id/messages` — get messages
+- `POST /api/conversations/:id/messages` — send message (SSE streaming)
+- `GET /api/faqs` — list FAQs (query: `?lang=en&mode=patient`)
+- `GET /api/topics` — list topics
+- `GET /api/topics/:slug` — get single topic
+- `GET /api/medications` — list medications (query: `?lang=en`)
+- `POST /api/safety/check-red-flags` — red flag checker
+- `POST /api/safety/events` — log safety events
+- `GET /api/sources` — list knowledge sources (admin)
+- `POST /api/sources` — add source (admin)
+- `PUT /api/sources/:id` — update source (admin)
+- `DELETE /api/sources/:id` — delete source (admin)
+
+### AI Safety Architecture
+
+- **Safety classifier** (`src/lib/safety-classifier.ts`): Deterministic keyword match BEFORE LLM call
+- **System prompts** (`src/lib/system-prompts.ts`): Patient and clinician system prompts citing HSE/RCPI sources
+- **SSE streaming**: `text/event-stream`, `data: {content}` chunks, `data: {done: true}` to terminate
+- **Escalation**: Sends `[ESCALATION:category]` marker → frontend shows emergency contacts
+- **AI model**: Uses `gpt-4o` via OpenAI; streaming with `max_completion_tokens`
+
+### Database Schema
+
+Tables: `conversations`, `messages`, `faqs`, `topics`, `medications`, `sources`, `safety_events`
+
+Seed data (from official Irish sources):
+- **17 sources**: HSE pages, RCPI guidelines, Irish Statute Book, Ipas, MSI
+- **30 FAQs**: Patient & clinician questions
+- **12 topics**: Legal framework, procedures, access, support
+- **2 medications**: Mifepristone, Misoprostol
+
+### Multilingual Support
+
+Supported languages: English (en), Irish/Gaeilge (ga), Polish (pl), Romanian (ro), Portuguese (pt), Ukrainian (uk)
 
 ## TypeScript & Composite Projects
 
 Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly.
+- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite.
+- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array.
 
 ## Root Scripts
 
@@ -56,41 +121,38 @@ Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` 
 
 - Entry: `src/index.ts` — reads `PORT`, starts Express
 - App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
+- Routes: `src/routes/index.ts` mounts sub-routers
 - Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+- Dev: `pnpm --filter @workspace/api-server run dev`
+- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, openai, etc.)
+
+### `artifacts/abortion-care-hub` (`@workspace/abortion-care-hub`)
+
+React + Vite SPA. Proxies `/api` to `localhost:8080` in dev.
+
+- Entry: `src/main.tsx`
+- App: `src/App.tsx` — Wouter router, all page routes
+- Store: `src/store/app-store.ts` — Zustand (mode, language, urgentHelpOpen)
+- i18n: `src/i18n/config.ts` — i18next setup with 6 languages
+- Chat streaming: `src/hooks/use-chat-stream.ts`
 
 ### `lib/db` (`@workspace/db`)
 
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
+Database layer using Drizzle ORM with PostgreSQL.
 
 - `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
 - `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
-
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
+- `drizzle.config.ts` — Drizzle Kit config
+- Push schema: `pnpm --filter @workspace/db run push`
 
 ### `lib/api-spec` (`@workspace/api-spec`)
 
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
+Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into:
 1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
 2. `lib/api-zod/src/generated/` — Zod schemas
 
 Run codegen: `pnpm --filter @workspace/api-spec run codegen`
 
-### `lib/api-zod` (`@workspace/api-zod`)
-
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
-
 ### `scripts` (`@workspace/scripts`)
 
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+Utility scripts. Seed script: `pnpm --filter @workspace/scripts run seed-abortion-care`

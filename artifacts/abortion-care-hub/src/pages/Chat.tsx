@@ -1,0 +1,247 @@
+import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { useAppStore } from "@/store/app-store";
+import { useChatStream } from "@/hooks/use-chat-stream";
+import {
+  Send,
+  User,
+  Stethoscope,
+  AlertTriangle,
+  ShieldAlert,
+  FileText,
+  Info,
+  MessageCircle,
+  HeartPulse,
+} from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import clsx from "clsx";
+import { motion } from "framer-motion";
+
+export default function Chat() {
+  const { t } = useTranslation();
+  const { mode } = useAppStore();
+  const { messages, isStreaming, sendMessage } = useChatStream();
+  const [input, setInput] = useState("");
+  const endOfMessagesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isStreaming]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || isStreaming) return;
+    sendMessage(input);
+    setInput("");
+  };
+
+  const handleQuickAction = (action: string) => {
+    sendMessage(action);
+  };
+
+  const patientQuestions = [
+    "What is the 3-day waiting period?",
+    "Is abortion legal in Ireland?",
+    "I have heavy bleeding after my procedure",
+    "What happens at the first GP visit?",
+  ];
+
+  const clinicianQuestions = [
+    "Explain the legal pathway under 12 weeks",
+    "Summarise medical abortion medication protocol",
+    "What are the key aftercare red flags requiring ED?",
+    "Criteria for out-of-hours referral after medical abortion",
+  ];
+
+  return (
+    <div className="flex flex-col h-[calc(100vh-9rem)] max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-4">
+      {/* Header */}
+      <div className="bg-card rounded-2xl p-4 sm:p-5 mb-4 shadow-sm border border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold flex items-center gap-2">
+            <MessageCircle className="text-primary w-5 h-5" />
+            Education Assistant
+          </h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {mode === "patient"
+              ? "Patient Information Mode — plain language answers based on official Irish sources"
+              : "Clinician Reference Mode — structured clinical guidance and legislative context"}
+          </p>
+        </div>
+        <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          <Info className="w-3.5 h-3.5" />
+          Educational purpose only
+        </div>
+      </div>
+
+      {/* Chat Area */}
+      <div className="flex-1 overflow-y-auto rounded-3xl bg-secondary/20 border border-border p-4 sm:p-6 mb-4 space-y-5">
+        {/* Welcome Message */}
+        {messages.length === 0 && (
+          <div className="flex flex-col items-center justify-center h-full text-center max-w-2xl mx-auto space-y-5">
+            <div className="w-16 h-16 bg-card rounded-full flex items-center justify-center shadow-lg border border-border">
+              {mode === "patient" ? (
+                <User className="w-8 h-8 text-primary" />
+              ) : (
+                <Stethoscope className="w-8 h-8 text-primary" />
+              )}
+            </div>
+            <div>
+              <h2 className="text-xl font-bold">How can I help you today?</h2>
+              <p className="text-sm text-muted-foreground mt-2 max-w-md">
+                {t("chat.disclaimer")}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+              {(mode === "patient" ? patientQuestions : clinicianQuestions).map(
+                (q) => (
+                  <button
+                    key={q}
+                    onClick={() => handleQuickAction(q)}
+                    className="bg-card hover:bg-primary/5 hover:border-primary border border-border p-4 rounded-xl text-sm font-medium text-left transition-colors"
+                  >
+                    {q}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Message List */}
+        {messages.map((msg) => (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            key={msg.id}
+            className={clsx(
+              "flex w-full",
+              msg.role === "user" ? "justify-end" : "justify-start"
+            )}
+          >
+            <div
+              className={clsx(
+                "max-w-[85%] sm:max-w-[75%] rounded-3xl p-4 sm:p-5 shadow-sm",
+                msg.role === "user"
+                  ? "bg-primary text-primary-foreground rounded-br-sm"
+                  : msg.escalated
+                    ? "bg-destructive/5 border-2 border-destructive text-foreground rounded-bl-sm w-full max-w-full"
+                    : "bg-card border border-border text-foreground rounded-bl-sm"
+              )}
+            >
+              {msg.escalated ? (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2.5 text-destructive font-bold border-b border-destructive/20 pb-3">
+                    <ShieldAlert className="w-5 h-5" />
+                    {t("chat.escalation_alert")}
+                  </div>
+                  <div className="prose prose-sm dark:prose-invert max-w-none">
+                    <ReactMarkdown>
+                      {msg.content
+                        .replace(/\[ESCALATION:[^\]]+\]\s*/g, "")
+                        .trim()}
+                    </ReactMarkdown>
+                  </div>
+                  <div className="bg-background rounded-xl p-4 border border-destructive/20 space-y-2.5">
+                    <a
+                      href="tel:112"
+                      className="flex items-center gap-3 text-foreground font-bold hover:text-destructive transition-colors"
+                    >
+                      <div className="bg-destructive/10 p-2 rounded-lg text-destructive">
+                        <AlertTriangle className="w-4 h-4" />
+                      </div>
+                      Medical Emergency: Call 112 or 999
+                    </a>
+                    <a
+                      href="tel:1800828010"
+                      className="flex items-center gap-3 text-foreground font-bold hover:text-primary transition-colors"
+                    >
+                      <div className="bg-primary/10 p-2 rounded-lg text-primary">
+                        <HeartPulse className="w-4 h-4" />
+                      </div>
+                      My Options: 1800 828 010
+                    </a>
+                    <a
+                      href="tel:116123"
+                      className="flex items-center gap-3 text-foreground font-semibold hover:text-primary transition-colors"
+                    >
+                      <div className="bg-primary/10 p-2 rounded-lg text-primary">
+                        <User className="w-4 h-4" />
+                      </div>
+                      Samaritans: 116 123 (24 hours)
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className={clsx(
+                    "prose prose-sm max-w-none",
+                    msg.role === "user"
+                      ? "prose-invert text-primary-foreground"
+                      : "dark:prose-invert"
+                  )}
+                >
+                  {msg.content ? (
+                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  ) : (
+                    <div className="flex space-x-1 h-6 items-center">
+                      <div className="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                      <div className="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                      <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
+                    </div>
+                  )}
+
+                  {msg.role === "assistant" &&
+                    !msg.escalated &&
+                    msg.sources &&
+                    msg.sources.length > 0 && (
+                      <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap gap-1.5">
+                        {msg.sources.map((source, i) => (
+                          <span
+                            key={i}
+                            className="inline-flex items-center gap-1 text-xs font-medium bg-secondary text-secondary-foreground px-2 py-0.5 rounded-md border border-border"
+                          >
+                            <FileText className="w-3 h-3" /> {source}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        ))}
+        <div ref={endOfMessagesRef} />
+      </div>
+
+      {/* Input Area */}
+      <form onSubmit={handleSubmit}>
+        <div className="relative flex items-center">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            disabled={isStreaming}
+            placeholder={t("chat.placeholder")}
+            className="w-full pl-5 pr-14 py-4 rounded-2xl border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 bg-card text-foreground transition-all shadow-lg disabled:opacity-50 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={!input.trim() || isStreaming}
+            className="absolute right-3 bg-primary text-primary-foreground p-2.5 rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {isStreaming ? (
+              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+        <p className="text-center text-xs text-muted-foreground mt-2">
+          AI-generated content based on official Irish healthcare sources. Not a
+          substitute for professional medical advice.
+        </p>
+      </form>
+    </div>
+  );
+}

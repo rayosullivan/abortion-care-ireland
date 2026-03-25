@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Abortion Care Ireland Education Hub"
+version = "1.0.0"
+id = "artifacts/abortion-care-hub"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22495
+
+[services.development]
+run = "pnpm --filter @workspace/abortion-care-hub run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/abortion-care-hub", "run", "build" ]
+publicDir = "artifacts/abortion-care-hub/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22495"
+BASE_PATH = "/"

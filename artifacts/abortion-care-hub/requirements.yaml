@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "Smooth page transitions and micro-interactions for a calming user experience"
+  "react-i18next": "Internationalization wrapper for React"
+  "i18next": "Core internationalization library for 6-language support"
+  "react-markdown": "Rendering structured markdown content in chatbot and educational sections"
+  "zustand": "Lightweight global state management for user mode (patient/clinician) and language preferences"
+  "clsx": "Utility for conditionally joining classNames"
+  "tailwind-merge": "Utility to merge tailwind classes"
+
+images:
+  - path: "artifacts/abortion-care-hub/public/images/hero-bg.png"
+    description: "A very subtle, abstract, soft gradient mesh background in warm white, soft sage green, and muted slate blue. Extremely calming, minimalist, and clinical but warm. No harsh lines, just soft diffused light."
+    aspect_ratio: "16:9"
+
+notes:
+  - "Using generated hooks from @workspace/api-client-react for data fetching"
+  - "Implementing custom SSE hook for the chatbot streaming endpoint"
+  - "Relying on lucide-react for all iconography to maintain a clean, non-sensational medical aesthetic"

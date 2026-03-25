@@ -3,13 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for the Abortion Care Ireland Education Hub
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: openai
+    description: OpenAI AI chat operations
+  - name: chat
+    description: Abortion care chatbot
+  - name: content
+    description: Educational content
+  - name: safety
+    description: Safety and escalation
+  - name: admin
+    description: Admin operations
 paths:
   /healthz:
     get:
@@ -24,6 +34,313 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOpenaiConversationBody"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOpenaiMessageBody"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+
+  /faqs:
+    get:
+      operationId: listFaqs
+      tags: [content]
+      summary: List all FAQs
+      parameters:
+        - name: mode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [patient, clinician, all]
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of FAQs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Faq"
+
+  /topics:
+    get:
+      operationId: listTopics
+      tags: [content]
+      summary: List all topic cards
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of topics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Topic"
+
+  /topics/{slug}:
+    get:
+      operationId: getTopic
+      tags: [content]
+      summary: Get a single topic by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Topic detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TopicDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+
+  /medications:
+    get:
+      operationId: listMedications
+      tags: [content]
+      summary: List medication education cards
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of medication cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medication"
+
+  /sources:
+    get:
+      operationId: listSources
+      tags: [content]
+      summary: List source documents
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Source"
+
+  /redflags/check:
+    post:
+      operationId: checkRedFlags
+      tags: [safety]
+      summary: Check symptoms against red flag pathways
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RedFlagCheckBody"
+      responses:
+        "200":
+          description: Red flag assessment result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RedFlagResult"
+
+  /safety-events:
+    post:
+      operationId: logSafetyEvent
+      tags: [safety]
+      summary: Log a safety escalation event (anonymous)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SafetyEventBody"
+      responses:
+        "201":
+          description: Safety event logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafetyEventResponse"
+
+  /admin/sources:
+    get:
+      operationId: listAdminSources
+      tags: [admin]
+      summary: List all sources for admin review
+      responses:
+        "200":
+          description: List of all sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Source"
+    post:
+      operationId: createAdminSource
+      tags: [admin]
+      summary: Ingest a new source document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSourceBody"
+      responses:
+        "201":
+          description: Source created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Source"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +351,381 @@ components:
       required:
         - status
 
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        mode:
+          type: string
+          enum: [patient, clinician]
+        language:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - mode
+        - language
+        - createdAt
+
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        sources:
+          type: array
+          items:
+            type: string
+        escalated:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - escalated
+        - createdAt
+
+    CreateOpenaiConversationBody:
+      type: object
+      properties:
+        title:
+          type: string
+        mode:
+          type: string
+          enum: [patient, clinician]
+        language:
+          type: string
+      required:
+        - title
+        - mode
+        - language
+
+    SendOpenaiMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+        mode:
+          type: string
+          enum: [patient, clinician]
+        language:
+          type: string
+      required:
+        - content
+        - mode
+        - language
+
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        mode:
+          type: string
+          enum: [patient, clinician]
+        language:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - mode
+        - language
+        - createdAt
+        - messages
+
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Faq:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        answer:
+          type: string
+        mode:
+          type: string
+          enum: [patient, clinician, both]
+        category:
+          type: string
+        lang:
+          type: string
+      required:
+        - id
+        - question
+        - answer
+        - mode
+        - category
+        - lang
+
+    Topic:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        icon:
+          type: string
+        category:
+          type: string
+        lang:
+          type: string
+      required:
+        - id
+        - slug
+        - title
+        - summary
+        - icon
+        - category
+        - lang
+
+    TopicDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        sources:
+          type: array
+          items:
+            type: string
+        lastReviewed:
+          type: string
+        lang:
+          type: string
+      required:
+        - id
+        - slug
+        - title
+        - content
+        - sources
+        - lastReviewed
+        - lang
+
+    Medication:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        genericName:
+          type: string
+        what:
+          type: string
+        howItWorks:
+          type: string
+        expectedEffects:
+          type: string
+        sideEffects:
+          type: string
+        interactions:
+          type: string
+        warnings:
+          type: string
+        whenToSeekHelp:
+          type: string
+        lang:
+          type: string
+      required:
+        - id
+        - name
+        - genericName
+        - what
+        - howItWorks
+        - expectedEffects
+        - sideEffects
+        - interactions
+        - warnings
+        - whenToSeekHelp
+        - lang
+
+    Source:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        organisation:
+          type: string
+        category:
+          type: string
+        type:
+          type: string
+        url:
+          type: string
+        tier:
+          type: integer
+        audience:
+          type: string
+          enum: [patient, clinician, both]
+        status:
+          type: string
+          enum: [active, deprecated]
+        lastReviewed:
+          type: string
+      required:
+        - id
+        - title
+        - organisation
+        - category
+        - type
+        - url
+        - tier
+        - audience
+        - status
+        - lastReviewed
+
+    CreateSourceBody:
+      type: object
+      properties:
+        title:
+          type: string
+        organisation:
+          type: string
+        category:
+          type: string
+        type:
+          type: string
+        url:
+          type: string
+        tier:
+          type: integer
+        audience:
+          type: string
+          enum: [patient, clinician, both]
+      required:
+        - title
+        - organisation
+        - category
+        - type
+        - url
+        - tier
+        - audience
+
+    RedFlagCheckBody:
+      type: object
+      properties:
+        symptoms:
+          type: array
+          items:
+            type: string
+        daysSinceProcedure:
+          type: integer
+        procedureType:
+          type: string
+          enum: [medical, surgical, unknown]
+        lang:
+          type: string
+      required:
+        - symptoms
+        - procedureType
+
+    RedFlagResult:
+      type: object
+      properties:
+        level:
+          type: string
+          enum: [expected, contact_clinician, seek_urgent_care]
+        message:
+          type: string
+        matchedPathways:
+          type: array
+          items:
+            type: string
+        disclaimer:
+          type: string
+        emergencyContacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmergencyContact"
+      required:
+        - level
+        - message
+        - matchedPathways
+        - disclaimer
+        - emergencyContacts
+
+    EmergencyContact:
+      type: object
+      properties:
+        name:
+          type: string
+        number:
+          type: string
+        description:
+          type: string
+        available:
+          type: string
+      required:
+        - name
+        - number
+        - description
+        - available
+
+    SafetyEventBody:
+      type: object
+      properties:
+        category:
+          type: string
+          enum: [self_harm, urgent_physical, coercion, mental_health_crisis]
+        lang:
+          type: string
+        sessionId:
+          type: string
+      required:
+        - category
+
+    SafetyEventResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        recorded:
+          type: boolean
+      required:
+        - id
+        - recorded
