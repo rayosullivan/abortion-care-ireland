@@ -8,7 +8,6 @@ export function UrgentHelpModal() {
   const { urgentHelpOpen, setUrgentHelpOpen } = useAppStore();
   const { t } = useTranslation();
 
-  // Prevent body scroll when open
   useEffect(() => {
     if (urgentHelpOpen) document.body.style.overflow = 'hidden';
     else document.body.style.overflow = '';
@@ -32,18 +31,21 @@ export function UrgentHelpModal() {
             exit={{ opacity: 0, y: 100, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="fixed bottom-0 left-0 right-0 z-50 md:bottom-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:max-w-md w-full bg-background md:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="urgent-modal-title"
           >
             <div className="bg-destructive text-destructive-foreground p-6 relative">
               <button 
                 onClick={() => setUrgentHelpOpen(false)}
                 className="absolute top-4 right-4 p-2 rounded-full hover:bg-black/20 transition-colors"
-                aria-label="Close modal"
+                aria-label={t('urgent.close')}
               >
                 <X className="w-5 h-5" />
               </button>
               <div className="flex items-center gap-3 mb-2">
                 <AlertCircle className="w-8 h-8" />
-                <h2 className="text-2xl font-bold">{t('urgent.title')}</h2>
+                <h2 id="urgent-modal-title" className="text-2xl font-bold">{t('urgent.title')}</h2>
               </div>
               <p className="text-destructive-foreground/90 font-medium">
                 {t('urgent.desc')}
@@ -56,7 +58,7 @@ export function UrgentHelpModal() {
                   <Phone className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-foreground">Medical Emergency</h3>
+                  <h3 className="font-bold text-lg text-foreground">{t('urgent.emergency')}</h3>
                   <p className="text-muted-foreground">{t('urgent.call_112')}</p>
                 </div>
               </a>
@@ -97,7 +99,7 @@ export function UrgentHelpModal() {
                 onClick={() => setUrgentHelpOpen(false)}
                 className="w-full py-3 rounded-xl font-semibold bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
               >
-                Close
+                {t('urgent.close')}
               </button>
             </div>
           </motion.div>

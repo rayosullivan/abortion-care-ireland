@@ -4,6 +4,33 @@
 
 pnpm workspace monorepo using TypeScript. This workspace contains the **Abortion Care Ireland Education Hub** — a production-quality multilingual educational platform about abortion care in Ireland for patients and clinicians.
 
+### i18n / Multilingual Support
+
+All UI strings are fully externalized via `react-i18next`. **6 languages** are fully supported:
+- **en** – English (default)
+- **ga** – Gaeilge (Irish)
+- **pl** – Polish
+- **ro** – Romanian
+- **pt** – Portuguese
+- **uk** – Ukrainian
+
+**Translation keys include:**
+- Navigation labels (nav.*)
+- Mode toggle labels (mode.patient, mode.clinician)
+- Urgent Help banner and modal (urgent.*, banner.*)
+- Landing page hero/CTAs (landing.*)
+- Chat page (chat.*)
+- Red Flags page + ALL 15 symptom labels (redflags.*, symptom.*)
+- Medications (medications.*)
+- FAQs (faqs.*)
+- Legislation title/note (legislation.*)
+- Admin dashboard (admin.*)
+- Footer (footer.*)
+
+**Browser language detection**: `navigator.language` → `localStorage` → `'en'` fallback.
+
+**Config**: `artifacts/abortion-care-hub/src/i18n/config.ts` (≈800 lines, all 6 languages)
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces

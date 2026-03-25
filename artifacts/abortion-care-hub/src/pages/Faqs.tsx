@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useAppStore } from "@/store/app-store";
+import { useTranslation } from "react-i18next";
 import { HelpCircle, ChevronDown, Search } from "lucide-react";
 import clsx from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { useListFaqs } from "@workspace/api-client-react";
 
 export default function Faqs() {
+  const { t } = useTranslation();
   const { mode, language } = useAppStore();
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const [search, setSearch] = useState("");
@@ -25,13 +27,9 @@ export default function Faqs() {
         <div className="inline-flex bg-primary/10 p-3.5 rounded-full text-primary mb-4">
           <HelpCircle className="w-8 h-8" />
         </div>
-        <h1 className="text-3xl font-bold mb-3">Frequently Asked Questions</h1>
+        <h1 className="text-3xl font-bold mb-3">{t('faqs.title')}</h1>
         <p className="text-muted-foreground">
-          Showing answers for{" "}
-          <span className="font-semibold">
-            {mode === "patient" ? "patients" : "clinicians"}
-          </span>
-          . Switch mode in the header to see the other view.
+          {t('faqs.switch_note', { mode: mode === 'patient' ? t('faqs.for_patients') : t('faqs.for_clinicians') })}
         </p>
       </div>
 
@@ -41,7 +39,7 @@ export default function Faqs() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search questions..."
+          placeholder={t('faqs.search_placeholder')}
           className="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 bg-card text-foreground transition-all text-sm"
         />
       </div>
@@ -60,8 +58,8 @@ export default function Faqs() {
       {!isLoading && faqs.length === 0 && (
         <div className="text-center py-12 text-muted-foreground">
           {search
-            ? `No results for "${search}". Try a different search.`
-            : "No FAQs available for this mode yet."}
+            ? t('faqs.no_results', { search })
+            : t('faqs.empty')}
         </div>
       )}
 
@@ -74,6 +72,7 @@ export default function Faqs() {
             <button
               onClick={() => setOpenIdx(openIdx === i ? null : i)}
               className="w-full px-5 py-4 text-left flex justify-between items-center bg-transparent"
+              aria-expanded={openIdx === i}
             >
               <span className="font-semibold text-foreground pr-4 text-sm leading-snug">
                 {faq.question}
@@ -113,8 +112,7 @@ export default function Faqs() {
 
       {faqs.length > 0 && (
         <p className="text-center text-xs text-muted-foreground mt-8">
-          Showing {faqs.length} question{faqs.length !== 1 ? "s" : ""} · Sources: HSE, RCPI Clinical
-          Guidelines, Health (Regulation of Termination of Pregnancy) Act 2018
+          {t('faqs.sources')}
         </p>
       )}
     </div>

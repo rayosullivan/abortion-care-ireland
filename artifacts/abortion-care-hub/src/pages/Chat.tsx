@@ -55,28 +55,23 @@ export default function Chat() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-9rem)] max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-4">
-      {/* Header */}
       <div className="bg-card rounded-2xl p-4 sm:p-5 mb-4 shadow-sm border border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
             <MessageCircle className="text-primary w-5 h-5" />
-            Education Assistant
+            {t('chat.title')}
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {mode === "patient"
-              ? "Patient Information Mode — plain language answers based on official Irish sources"
-              : "Clinician Reference Mode — structured clinical guidance and legislative context"}
+            {mode === "patient" ? t('chat.mode_patient') : t('chat.mode_clinician')}
           </p>
         </div>
-        <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+        <div className="bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
           <Info className="w-3.5 h-3.5" />
-          Educational purpose only
+          {t('chat.edu_only')}
         </div>
       </div>
 
-      {/* Chat Area */}
       <div className="flex-1 overflow-y-auto rounded-3xl bg-secondary/20 border border-border p-4 sm:p-6 mb-4 space-y-5">
-        {/* Welcome Message */}
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center max-w-2xl mx-auto space-y-5">
             <div className="w-16 h-16 bg-card rounded-full flex items-center justify-center shadow-lg border border-border">
@@ -87,7 +82,7 @@ export default function Chat() {
               )}
             </div>
             <div>
-              <h2 className="text-xl font-bold">How can I help you today?</h2>
+              <h2 className="text-xl font-bold">{t('chat.welcome')}</h2>
               <p className="text-sm text-muted-foreground mt-2 max-w-md">
                 {t("chat.disclaimer")}
               </p>
@@ -108,7 +103,6 @@ export default function Chat() {
           </div>
         )}
 
-        {/* Message List */}
         {messages.map((msg) => (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -142,6 +136,7 @@ export default function Chat() {
                         .trim()}
                     </ReactMarkdown>
                   </div>
+                  <p className="text-sm font-semibold text-foreground">{t('chat.escalation_contacts')}</p>
                   <div className="bg-background rounded-xl p-4 border border-destructive/20 space-y-2.5">
                     <a
                       href="tel:112"
@@ -150,7 +145,7 @@ export default function Chat() {
                       <div className="bg-destructive/10 p-2 rounded-lg text-destructive">
                         <AlertTriangle className="w-4 h-4" />
                       </div>
-                      Medical Emergency: Call 112 or 999
+                      {t('urgent.emergency')}: 112 / 999
                     </a>
                     <a
                       href="tel:1800828010"
@@ -168,7 +163,7 @@ export default function Chat() {
                       <div className="bg-primary/10 p-2 rounded-lg text-primary">
                         <User className="w-4 h-4" />
                       </div>
-                      Samaritans: 116 123 (24 hours)
+                      Samaritans: 116 123
                     </a>
                   </div>
                 </div>
@@ -184,7 +179,7 @@ export default function Chat() {
                   {msg.content ? (
                     <ReactMarkdown>{msg.content}</ReactMarkdown>
                   ) : (
-                    <div className="flex space-x-1 h-6 items-center">
+                    <div className="flex space-x-1 h-6 items-center" aria-label={t('chat.typing')}>
                       <div className="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]"></div>
                       <div className="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]"></div>
                       <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
@@ -214,7 +209,6 @@ export default function Chat() {
         <div ref={endOfMessagesRef} />
       </div>
 
-      {/* Input Area */}
       <form onSubmit={handleSubmit}>
         <div className="relative flex items-center">
           <input
@@ -228,6 +222,7 @@ export default function Chat() {
           <button
             type="submit"
             disabled={!input.trim() || isStreaming}
+            aria-label={t('chat.send')}
             className="absolute right-3 bg-primary text-primary-foreground p-2.5 rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isStreaming ? (
@@ -238,8 +233,7 @@ export default function Chat() {
           </button>
         </div>
         <p className="text-center text-xs text-muted-foreground mt-2">
-          AI-generated content based on official Irish healthcare sources. Not a
-          substitute for professional medical advice.
+          {t('chat.footnote')}
         </p>
       </form>
     </div>

@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { useListTopics } from "@workspace/api-client-react";
 import { useAppStore } from "@/store/app-store";
+import { useTranslation } from "react-i18next";
 import {
   BookOpen,
   AlertTriangle,
@@ -35,15 +36,16 @@ const IconMap: Record<string, React.ReactNode> = {
 };
 
 export default function Topics() {
+  const { t } = useTranslation();
   const { language } = useAppStore();
   const { data: topics, isLoading } = useListTopics({ lang: language });
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Educational Topics</h1>
+        <h1 className="text-3xl font-bold mb-2">{t('topics.title')}</h1>
         <p className="text-muted-foreground max-w-2xl">
-          Comprehensive guides on abortion care in Ireland, based on HSE and RCPI clinical guidelines.
+          {t('topics.subtitle')}
         </p>
       </div>
 
@@ -78,7 +80,7 @@ export default function Topics() {
                 </span>
               )}
               <div className="flex items-center gap-2 text-primary font-semibold text-sm mt-auto">
-                Read guide{" "}
+                {t('topics.read_guide')}{" "}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>

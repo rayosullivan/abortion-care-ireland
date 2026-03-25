@@ -8,26 +8,26 @@ import { useAppStore } from "@/store/app-store";
 
 interface Symptom {
   id: string;
-  label: string;
+  labelKey: string;
   severity: "urgent" | "monitor" | "expected";
 }
 
 const SYMPTOMS: Symptom[] = [
-  { id: "soaking_pads", label: "Soaking 2 or more thick pads per hour for 2+ hours", severity: "urgent" },
-  { id: "severe_pain", label: "Severe abdominal pain not relieved by painkillers", severity: "urgent" },
-  { id: "high_fever", label: "Fever of 38°C (100.4°F) or higher", severity: "urgent" },
-  { id: "dizzy_collapse", label: "Dizziness, fainting, or feeling faint", severity: "urgent" },
-  { id: "shoulder_tip_pain", label: "Pain at the tip of the shoulder (could be internal bleeding)", severity: "urgent" },
-  { id: "thoughts_self_harm", label: "Thoughts of harming yourself or ending your life", severity: "urgent" },
-  { id: "foul_discharge", label: "Foul-smelling vaginal discharge", severity: "monitor" },
-  { id: "still_positive", label: "Positive pregnancy test 3 or more weeks after the procedure", severity: "monitor" },
-  { id: "no_bleeding_expected", label: "No bleeding at all after taking misoprostol (after 4–6 hours)", severity: "monitor" },
-  { id: "heavy_bleeding_moderate", label: "Heavy bleeding that concerns you, but less than 2 pads per hour", severity: "monitor" },
-  { id: "emotional_distress", label: "Feeling very overwhelmed or struggling to cope emotionally", severity: "monitor" },
-  { id: "mild_cramping", label: "Cramping and bleeding like a heavy period (Day 1–2)", severity: "expected" },
-  { id: "nausea", label: "Nausea, vomiting, or diarrhoea (especially in first few hours)", severity: "expected" },
-  { id: "light_bleeding", label: "Light spotting for up to 4 weeks", severity: "expected" },
-  { id: "fatigue", label: "Tiredness or feeling drained", severity: "expected" },
+  { id: "soaking_pads", labelKey: "symptom.soaking_pads", severity: "urgent" },
+  { id: "severe_pain", labelKey: "symptom.severe_pain", severity: "urgent" },
+  { id: "high_fever", labelKey: "symptom.high_fever", severity: "urgent" },
+  { id: "dizzy_collapse", labelKey: "symptom.dizzy_collapse", severity: "urgent" },
+  { id: "shoulder_tip_pain", labelKey: "symptom.shoulder_tip_pain", severity: "urgent" },
+  { id: "thoughts_self_harm", labelKey: "symptom.thoughts_self_harm", severity: "urgent" },
+  { id: "foul_discharge", labelKey: "symptom.foul_discharge", severity: "monitor" },
+  { id: "still_positive", labelKey: "symptom.still_positive", severity: "monitor" },
+  { id: "no_bleeding_expected", labelKey: "symptom.no_bleeding_expected", severity: "monitor" },
+  { id: "heavy_bleeding_moderate", labelKey: "symptom.heavy_bleeding_moderate", severity: "monitor" },
+  { id: "emotional_distress", labelKey: "symptom.emotional_distress", severity: "monitor" },
+  { id: "mild_cramping", labelKey: "symptom.mild_cramping", severity: "expected" },
+  { id: "nausea", labelKey: "symptom.nausea", severity: "expected" },
+  { id: "light_bleeding", labelKey: "symptom.light_bleeding", severity: "expected" },
+  { id: "fatigue", labelKey: "symptom.fatigue", severity: "expected" },
 ];
 
 type ProcedureType = "medical" | "surgical" | "unknown";
@@ -64,8 +64,7 @@ export default function RedFlags() {
       });
       setResult(res as CheckResult);
       setStep(3);
-    } catch (e) {
-      // Fallback local logic if API fails
+    } catch (_e) {
       const isUrgent = selectedSymptoms.some((s) =>
         ["soaking_pads", "severe_pain", "high_fever", "dizzy_collapse", "shoulder_tip_pain", "thoughts_self_harm"].includes(s)
       );
@@ -108,7 +107,7 @@ export default function RedFlags() {
         </div>
         <h1 className="text-2xl md:text-3xl font-bold mb-3">{t("redflags.title")}</h1>
         <p className="text-muted-foreground max-w-xl mx-auto">
-          {t("redflags.subtitle")} This tool provides educational guidance based on RCPI and HSE guidelines.
+          {t("redflags.subtitle")}
         </p>
       </div>
 
@@ -130,20 +129,20 @@ export default function RedFlags() {
                 exit={{ opacity: 0, x: -20 }}
               >
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-                  Step 1 of 3
+                  {t('redflags.step', { current: 1, total: 3 })}
                 </p>
-                <h2 className="text-xl font-bold mb-6">Which symptoms are you experiencing?</h2>
+                <h2 className="text-xl font-bold mb-6">{t('redflags.step1_q')}</h2>
 
                 <div className="space-y-5 mb-8">
                   <div>
                     <h3 className="text-sm font-bold text-destructive uppercase tracking-wide mb-2">
-                      Symptoms that need urgent attention
+                      {t('redflags.urgent_label')}
                     </h3>
                     <div className="space-y-2">
                       {urgentSymptoms.map((sym) => (
                         <SymptomCheckbox
                           key={sym.id}
-                          symptom={sym}
+                          label={t(sym.labelKey)}
                           selected={selectedSymptoms.includes(sym.id)}
                           onToggle={() => toggleSymptom(sym.id)}
                         />
@@ -153,13 +152,13 @@ export default function RedFlags() {
 
                   <div>
                     <h3 className="text-sm font-bold text-amber-600 uppercase tracking-wide mb-2">
-                      Symptoms to monitor / contact your clinician
+                      {t('redflags.monitor_label')}
                     </h3>
                     <div className="space-y-2">
                       {monitorSymptoms.map((sym) => (
                         <SymptomCheckbox
                           key={sym.id}
-                          symptom={sym}
+                          label={t(sym.labelKey)}
                           selected={selectedSymptoms.includes(sym.id)}
                           onToggle={() => toggleSymptom(sym.id)}
                         />
@@ -169,13 +168,13 @@ export default function RedFlags() {
 
                   <div>
                     <h3 className="text-sm font-bold text-primary uppercase tracking-wide mb-2">
-                      Generally expected after an abortion
+                      {t('redflags.expected_label')}
                     </h3>
                     <div className="space-y-2">
                       {expectedSymptoms.map((sym) => (
                         <SymptomCheckbox
                           key={sym.id}
-                          symptom={sym}
+                          label={t(sym.labelKey)}
                           selected={selectedSymptoms.includes(sym.id)}
                           onToggle={() => toggleSymptom(sym.id)}
                         />
@@ -189,7 +188,7 @@ export default function RedFlags() {
                   disabled={selectedSymptoms.length === 0}
                   className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-base disabled:opacity-50 hover:bg-primary/90 transition-all flex justify-center items-center gap-2"
                 >
-                  Continue <ArrowRight className="w-5 h-5" />
+                  {t('redflags.next')} <ArrowRight className="w-5 h-5" />
                 </button>
               </motion.div>
             )}
@@ -202,26 +201,26 @@ export default function RedFlags() {
                 exit={{ opacity: 0, x: -20 }}
               >
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-                  Step 2 of 3
+                  {t('redflags.step', { current: 2, total: 3 })}
                 </p>
-                <h2 className="text-xl font-bold mb-6">What type of procedure did you have?</h2>
+                <h2 className="text-xl font-bold mb-6">{t('redflags.step2_q')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
                   {(["medical", "surgical", "unknown"] as ProcedureType[]).map((type) => (
                     <button
                       key={type}
                       onClick={() => setProcedureType(type)}
                       className={clsx(
-                        "py-3 px-4 rounded-xl border-2 font-semibold capitalize transition-all",
+                        "py-3 px-4 rounded-xl border-2 font-semibold transition-all",
                         procedureType === type
                           ? "border-primary bg-primary/5 text-primary"
                           : "border-border bg-background hover:border-primary/50 text-foreground"
                       )}
                     >
                       {type === "medical"
-                        ? "Medical (tablets)"
+                        ? t('redflags.medical')
                         : type === "surgical"
-                          ? "Surgical"
-                          : "I'm not sure"}
+                          ? t('redflags.surgical')
+                          : t('redflags.not_sure')}
                     </button>
                   ))}
                 </div>
@@ -230,7 +229,7 @@ export default function RedFlags() {
                     onClick={() => setStep(1)}
                     className="w-1/3 py-3.5 rounded-xl bg-secondary text-secondary-foreground font-bold hover:bg-secondary/80 transition-all"
                   >
-                    Back
+                    {t('redflags.back')}
                   </button>
                   <button
                     onClick={handleAnalyze}
@@ -240,11 +239,11 @@ export default function RedFlags() {
                     {checkMutation.isPending ? (
                       <>
                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        Analyzing...
+                        {t('redflags.checking')}
                       </>
                     ) : (
                       <>
-                        Check my symptoms <ArrowRight className="w-5 h-5" />
+                        {t('redflags.check')} <ArrowRight className="w-5 h-5" />
                       </>
                     )}
                   </button>
@@ -259,14 +258,15 @@ export default function RedFlags() {
                 animate={{ opacity: 1, scale: 1 }}
               >
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-                  Result
+                  {t('redflags.step', { current: 3, total: 3 })}
                 </p>
+                <h2 className="text-xl font-bold mb-4">{t('redflags.step3_title')}</h2>
 
                 {result.level === "seek_urgent_care" && (
                   <div className="bg-destructive/5 border-2 border-destructive rounded-2xl p-5 mb-5">
                     <div className="flex items-center gap-3 text-destructive mb-3">
                       <AlertTriangle className="w-7 h-7" />
-                      <h2 className="text-xl font-bold">Seek urgent medical care now</h2>
+                      <h3 className="text-xl font-bold">{t('urgent.emergency')}</h3>
                     </div>
                     <p className="text-foreground mb-4">{result.message}</p>
                     <div className="space-y-2">
@@ -299,17 +299,17 @@ export default function RedFlags() {
                 )}
 
                 {result.level === "contact_clinician" && (
-                  <div className="bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-400 dark:border-amber-700 rounded-2xl p-5 mb-5">
-                    <div className="flex items-center gap-3 text-amber-700 dark:text-amber-300 mb-3">
+                  <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 mb-5">
+                    <div className="flex items-center gap-3 text-amber-700 mb-3">
                       <ShieldAlert className="w-7 h-7" />
-                      <h2 className="text-xl font-bold">Contact a clinician today</h2>
+                      <h3 className="text-xl font-bold">Contact a clinician today</h3>
                     </div>
                     <p className="text-foreground mb-4">{result.message}</p>
                     <a
                       href="tel:1800828010"
-                      className="flex items-center gap-3 p-3 bg-background rounded-xl border border-amber-200 dark:border-amber-800 hover:border-amber-400 transition-colors"
+                      className="flex items-center gap-3 p-3 bg-background rounded-xl border border-amber-200 hover:border-amber-400 transition-colors"
                     >
-                      <div className="bg-amber-100 dark:bg-amber-900 p-2 rounded-lg text-amber-600 dark:text-amber-300">
+                      <div className="bg-amber-100 p-2 rounded-lg text-amber-600">
                         <HeartPulse className="w-4 h-4" />
                       </div>
                       <div>
@@ -324,7 +324,7 @@ export default function RedFlags() {
                   <div className="bg-primary/5 border-2 border-primary/30 rounded-2xl p-5 mb-5">
                     <div className="flex items-center gap-3 text-primary mb-3">
                       <Info className="w-7 h-7" />
-                      <h2 className="text-xl font-bold">These symptoms appear expected</h2>
+                      <h3 className="text-xl font-bold">These symptoms appear expected</h3>
                     </div>
                     <p className="text-foreground">{result.message}</p>
                   </div>
@@ -339,7 +339,7 @@ export default function RedFlags() {
                   onClick={reset}
                   className="w-full py-3.5 rounded-xl border-2 border-border text-foreground font-bold hover:bg-secondary transition-all"
                 >
-                  Start over
+                  {t('redflags.start_over')}
                 </button>
               </motion.div>
             )}
@@ -351,11 +351,11 @@ export default function RedFlags() {
 }
 
 function SymptomCheckbox({
-  symptom,
+  label,
   selected,
   onToggle,
 }: {
-  symptom: Symptom;
+  label: string;
   selected: boolean;
   onToggle: () => void;
 }) {
@@ -385,7 +385,7 @@ function SymptomCheckbox({
         {selected && <Check className="w-3 h-3" />}
       </div>
       <span className="text-foreground font-medium text-sm leading-relaxed">
-        {symptom.label}
+        {label}
       </span>
     </label>
   );

@@ -48,10 +48,9 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-background selection:bg-primary/20">
-      {/* Top Banner for Urgent Help */}
       <div className="bg-destructive/10 border-b border-destructive/20 text-destructive px-4 py-2 text-sm font-medium flex justify-center items-center gap-2">
         <ShieldAlert className="w-4 h-4" />
-        <span>Experiencing severe pain or heavy bleeding?</span>
+        <span>{t('banner.message')}</span>
         <button 
           onClick={() => setUrgentHelpOpen(true)}
           className="underline font-bold hover:text-destructive/80 transition-colors"
@@ -60,7 +59,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </button>
       </div>
 
-      <header className="sticky top-0 z-40 glass-panel border-b border-border/50">
+      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2 group">
@@ -73,7 +72,6 @@ export function Layout({ children }: { children: ReactNode }) {
               </div>
             </Link>
 
-            {/* Desktop Nav */}
             <nav className="hidden md:flex items-center gap-1">
               {navLinks.map((link) => (
                 <Link 
@@ -93,7 +91,6 @@ export function Layout({ children }: { children: ReactNode }) {
             </nav>
 
             <div className="flex items-center gap-3">
-              {/* Mode Toggle */}
               <div className="hidden sm:flex bg-secondary p-1 rounded-xl">
                 <button
                   onClick={() => setMode('patient')}
@@ -103,7 +100,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   )}
                 >
                   <User className="w-3.5 h-3.5" />
-                  Patient
+                  {t('mode.patient')}
                 </button>
                 <button
                   onClick={() => setMode('clinician')}
@@ -113,15 +110,15 @@ export function Layout({ children }: { children: ReactNode }) {
                   )}
                 >
                   <Stethoscope className="w-3.5 h-3.5" />
-                  Clinician
+                  {t('mode.clinician')}
                 </button>
               </div>
 
-              {/* Language Selector */}
               <div className="relative">
                 <button 
                   onClick={() => setLangMenuOpen(!langMenuOpen)}
                   className="flex items-center gap-2 px-3 py-2 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors text-sm font-medium"
+                  aria-label="Select language"
                 >
                   {LANGUAGES.find(l => l.code === language)?.flag}
                   <span className="hidden sm:inline">{LANGUAGES.find(l => l.code === language)?.code.toUpperCase()}</span>
@@ -156,6 +153,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <button 
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="md:hidden p-2 rounded-xl bg-secondary text-foreground"
+                aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -163,7 +161,6 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {/* Mobile Menu */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div 
@@ -181,7 +178,7 @@ export function Layout({ children }: { children: ReactNode }) {
                       mode === 'patient' ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"
                     )}
                   >
-                    <User className="w-4 h-4" /> Patient
+                    <User className="w-4 h-4" /> {t('mode.patient')}
                   </button>
                   <button
                     onClick={() => setMode('clinician')}
@@ -190,7 +187,7 @@ export function Layout({ children }: { children: ReactNode }) {
                       mode === 'clinician' ? "bg-background shadow-sm text-primary" : "text-muted-foreground"
                     )}
                   >
-                    <Stethoscope className="w-4 h-4" /> Clinician
+                    <Stethoscope className="w-4 h-4" /> {t('mode.clinician')}
                   </button>
                 </div>
                 {navLinks.map((link) => (
@@ -222,20 +219,19 @@ export function Layout({ children }: { children: ReactNode }) {
           <HeartPulse className="w-8 h-8 mx-auto mb-4 text-muted-foreground/50" />
           <p className="mb-4 font-medium text-foreground">Abortion Care Ireland Education Hub</p>
           <p className="text-sm max-w-2xl mx-auto">
-            This platform provides educational information and service navigation grounded in official Irish healthcare guidelines. 
-            It does not diagnose, prescribe, or replace emergency care. Always consult a healthcare professional for medical advice.
+            {t('footer.disclaimer')}
           </p>
           <div className="mt-8 pt-8 border-t border-border/50 text-sm flex justify-center gap-6">
-            <Link href="/admin" className="hover:text-foreground transition-colors">Admin Portal</Link>
-            <span>&copy; {new Date().getFullYear()} Educational Purpose Only</span>
+            <Link href="/admin" className="hover:text-foreground transition-colors">{t('footer.admin')}</Link>
+            <span>&copy; {new Date().getFullYear()} {t('footer.copyright')}</span>
           </div>
         </div>
       </footer>
 
-      {/* Persistent Urgent Help FAB */}
       <button
         onClick={() => setUrgentHelpOpen(true)}
         className="fixed bottom-6 right-6 z-40 bg-destructive text-destructive-foreground shadow-2xl shadow-destructive/40 px-6 py-4 rounded-full font-bold flex items-center gap-3 hover:-translate-y-1 hover:shadow-destructive/60 transition-all duration-300"
+        aria-label={t('urgent.help')}
       >
         <ShieldAlert className="w-6 h-6 animate-pulse" />
         <span className="hidden sm:inline">{t('urgent.help')}</span>

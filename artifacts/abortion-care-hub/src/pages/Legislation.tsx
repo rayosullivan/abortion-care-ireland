@@ -1,10 +1,10 @@
 import { useAppStore } from "@/store/app-store";
+import { useTranslation } from "react-i18next";
 import {
   Scale,
   Clock,
   ShieldCheck,
   HeartHandshake,
-  ChevronRight,
   ShieldAlert,
   ExternalLink,
 } from "lucide-react";
@@ -18,6 +18,7 @@ interface Section {
 }
 
 export default function Legislation() {
+  const { t } = useTranslation();
   const { mode } = useAppStore();
 
   const sections: Section[] = [
@@ -84,18 +85,15 @@ export default function Legislation() {
           <Scale className="w-8 h-8 text-primary" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold mb-1">Legislation &amp; Rights</h1>
+          <h1 className="text-2xl font-bold mb-1">{t('legislation.title')}</h1>
           <p className="text-muted-foreground text-sm">
-            Health (Regulation of Termination of Pregnancy) Act 2018
+            {t('legislation.subtitle')}
           </p>
         </div>
       </div>
 
       <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 mb-8 text-sm text-foreground">
-        <p>
-          <strong>Note for clinicians:</strong> This summary is for educational purposes. Always refer to the full text
-          of the Act and current RCPI / IOG clinical guidelines for clinical decision-making.
-        </p>
+        <p>{t('legislation.note_clinicians')}</p>
       </div>
 
       <div className="space-y-5">

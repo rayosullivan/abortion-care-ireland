@@ -1,8 +1,10 @@
 import { useListMedications } from "@workspace/api-client-react";
 import { useAppStore } from "@/store/app-store";
+import { useTranslation } from "react-i18next";
 import { Pill, AlertTriangle, Activity, CheckCircle2, Info, Phone } from "lucide-react";
 
 export default function Medications() {
+  const { t } = useTranslation();
   const { language } = useAppStore();
   const { data: meds, isLoading, isError } = useListMedications({ lang: language });
 
@@ -11,18 +13,17 @@ export default function Medications() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-3 flex items-center gap-3">
           <Pill className="w-8 h-8 text-primary" />
-          Medication Library
+          {t('medications.title')}
         </h1>
         <p className="text-muted-foreground">
-          Educational information about medicines used in early medical abortion in Ireland.
+          {t('medications.subtitle')}
         </p>
       </div>
 
-      <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-4 mb-8 flex gap-3">
-        <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-        <p className="text-sm text-amber-800 dark:text-amber-200">
-          <strong>Educational information only.</strong> This is not prescribing advice. Always follow
-          the specific instructions given by your doctor or clinic.
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-8 flex gap-3">
+        <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" />
+        <p className="text-sm text-amber-800">
+          <strong>{t('medications.warning')}</strong>
         </p>
       </div>
 
@@ -36,7 +37,7 @@ export default function Medications() {
 
       {isError && (
         <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-4 text-destructive">
-          Failed to load medication information. Please try again later.
+          {t('common.error')}
         </div>
       )}
 
@@ -111,7 +112,7 @@ export default function Medications() {
       )}
 
       <div className="mt-8 bg-secondary/30 rounded-2xl p-5 border border-border">
-        <h3 className="font-bold text-base mb-3">Emergency contacts</h3>
+        <h3 className="font-bold text-base mb-3">{t('urgent.title')}</h3>
         <div className="grid sm:grid-cols-2 gap-3">
           <a
             href="tel:112"
@@ -121,7 +122,7 @@ export default function Medications() {
               <Phone className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-bold text-sm">Emergency: 112 / 999</div>
+              <div className="font-bold text-sm">{t('urgent.emergency')}: 112 / 999</div>
               <div className="text-xs text-muted-foreground">Severe pain, heavy bleeding, collapse</div>
             </div>
           </a>

@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FileText, Plus, Database, ShieldCheck, Check, ExternalLink, RefreshCw } from "lucide-react";
 import { useListSources } from "@workspace/api-client-react";
 
 export default function Admin() {
+  const { t } = useTranslation();
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState({ title: "", organisation: "", url: "", category: "Official guidance", type: "HTML", tier: 1, audience: "both" });
   const [saving, setSaving] = useState(false);
@@ -37,16 +39,16 @@ export default function Admin() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-3">
             <Database className="w-7 h-7 text-primary" />
-            Source Ingestion Dashboard
+            {t('admin.title')}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Manage the official documents that power the AI knowledge base.
+            {t('admin.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-3">
           {saved && (
             <span className="text-sm text-green-600 font-semibold flex items-center gap-1.5">
-              <Check className="w-4 h-4" /> Saved
+              <Check className="w-4 h-4" /> {t('admin.saved')}
             </span>
           )}
           <button
@@ -60,7 +62,7 @@ export default function Admin() {
             onClick={() => setShowAdd(!showAdd)}
             className="bg-primary text-primary-foreground px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 text-sm"
           >
-            <Plus className="w-4 h-4" /> Add New Source
+            <Plus className="w-4 h-4" /> {t('admin.add_source')}
           </button>
         </div>
       </div>
@@ -156,7 +158,7 @@ export default function Admin() {
 
       <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm">
         <div className="px-5 py-3.5 border-b border-border bg-secondary/50 font-semibold text-foreground flex items-center gap-2 text-sm">
-          <ShieldCheck className="w-4 h-4 text-primary" /> Active Knowledge Base
+          <ShieldCheck className="w-4 h-4 text-primary" /> {t('admin.knowledge_base')}
           {sources && (
             <span className="ml-auto text-muted-foreground font-normal text-xs">
               {sources.length} source{sources.length !== 1 ? "s" : ""}
