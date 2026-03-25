@@ -1,0 +1,610 @@
+Build a production-quality web application called **Abortion Care Ireland Education Hub**.
+
+## Core purpose
+
+This is a **safe, educational, conversational information platform** for:
+1. women and pregnant people in Ireland who are considering, arranging, or recovering from abortion care,
+2. GPs and other healthcare professionals who need a clear, reliable explanation of Irish abortion pathways, legislation, service access, medication processes, expected symptoms, aftercare, and red-flag escalation.
+
+This is **not** a diagnostic tool, **not** a medical device, and **not** a substitute for emergency medical care or for consultation with a qualified healthcare professional. It is an **education and navigation application**.
+
+The application must be built with a strong **RAG-first approach**:
+- chatbot answers should be based **almost entirely on the uploaded files and official linked sources provided to the app**
+- the model should use **general medical knowledge only in a tightly limited way** for:
+  - medications used in abortion care
+  - expected side effects
+  - relevant drug interactions
+  - medically recognised red flags
+  - how abortion may relate to other medical conditions or comorbidities
+- if the answer is not clearly supported by the uploaded source pack or approved medical supplement layer, the chatbot must say so clearly and avoid guessing
+
+## Audience modes
+
+The app must support two primary modes from the landing page:
+
+### 1. Patient mode
+- plain English
+- calm, non-judgemental, emotionally aware tone
+- short paragraphs
+- definitions of medical terms in simple language
+- supportive framing
+- clear next steps
+- surface reassurance where appropriate without minimising risk
+- avoid legalistic jargon unless explaining rights or process
+
+### 2. Clinician mode
+- more structured and detailed
+- references to legislation, care pathways, timing, medication protocols, and escalation criteria
+- concise but clinically useful
+- suitable for GPs, nurses, family planning staff, ED clinicians, and trainees
+
+The user must be able to switch modes instantly.
+
+## High-level product goals
+
+Create a platform that can safely answer questions such as:
+- Is abortion legal in Ireland?
+- What are the legal time limits?
+- What happens before 12 weeks?
+- What circumstances allow abortion after 12 weeks?
+- What is the 3-day waiting period?
+- How do I access services in Ireland?
+- What is My Options?
+- What is the difference between medical and surgical abortion?
+- Which medicines are used and how do they work?
+- What bleeding or pain is expected?
+- When should I go to hospital?
+- What are signs of infection or retained pregnancy tissue?
+- What if I am rhesus negative?
+- What if I have epilepsy, diabetes, asthma, clotting risk, previous caesarean section, ectopic pregnancy history, an IUD in situ, pelvic inflammatory disease history, anticoagulant use, or other relevant medical conditions?
+- What can GPs say or do?
+- What should happen if a local doctor does not provide abortion services?
+- What aftercare, contraception, and follow-up should be discussed?
+- What if a person feels overwhelmed, unsafe, suicidal, coerced, or at risk of self-harm?
+- What if someone is considering taking unknown pills or attempting unsafe self-abortion?
+
+## Mandatory content domains
+
+The application must organise content into the following domains and make them searchable both through navigation and the chatbot:
+
+1. **Understanding abortion in Ireland**
+   - what abortion means
+   - the current Irish legal framework
+   - access before 12 weeks
+   - access after 12 weeks in the legally permitted circumstances
+   - rights, confidentiality, consent, and referral pathways
+   - what the mandatory waiting period means in practical terms
+
+2. **How services are accessed**
+   - GP, clinic, hospital, and referral routes
+   - what My Options is
+   - what happens at the first consultation
+   - what information is typically required
+   - what to expect if a clinician does not provide the service
+   - where emergency care fits in
+
+3. **Medical abortion**
+   - what medicines are commonly used
+   - how they work
+   - expected sequence of events
+   - what pain and bleeding may be normal
+   - practical preparation
+   - antiemetics, analgesia, Rh considerations where relevant
+   - common side effects and expected duration
+   - when symptoms become concerning
+
+4. **Surgical abortion**
+   - what it involves
+   - where it is done
+   - what anaesthesia or sedation may be involved
+   - what to expect before, during, and after
+   - typical recovery and complications
+   - common fears and concerns
+
+5. **Aftercare**
+   - bleeding expectations
+   - cramping and pain
+   - return of pregnancy symptoms
+   - sex, tampons, cups, hygiene, exercise, work
+   - when periods return
+   - contraception
+   - emotional responses
+   - follow-up and check-up timing
+
+6. **Red flags and urgent help**
+   - severe pain
+   - very heavy bleeding
+   - fever
+   - foul-smelling vaginal discharge
+   - feeling still pregnant
+   - no bleeding when expected after medication
+   - dizziness or collapse
+   - ectopic-type symptoms
+   - severe emotional distress
+   - suicidal thoughts
+   - self-harm risk
+   - attempted unsafe abortion
+   - ingestion of non-prescribed or uncertain substances
+
+7. **Special circumstances**
+   - chronic medical conditions
+   - medication interactions
+   - breastfeeding
+   - IUD in place
+   - prior caesarean section
+   - fibroids, uterine anomaly, adnexal pain
+   - clotting or bleeding disorders
+   - anticoagulation
+   - steroid therapy or immunosuppression
+   - ectopic risk factors
+   - relevant mental health comorbidity
+   - sexual assault, coercion, domestic violence, safeguarding concerns
+
+8. **Clinician quick reference**
+   - legal overview
+   - community versus hospital pathways
+   - what to document
+   - what to escalate
+   - referral scripts
+   - emergency red-flag checklist
+   - medication summary
+   - patient counselling points
+   - what the chatbot can and cannot answer safely
+
+## Source hierarchy
+
+The application must use a transparent source hierarchy.
+
+### Tier 1: Primary source pack
+Use the uploaded files and linked documents provided by the user as the main source of truth.
+Examples may include:
+- uploaded PDFs
+- Irish guidance documents
+- clinic information packs
+- legislation extracts
+- service leaflets
+- counselling resources
+- HSE pages
+- official forms or patient guides
+
+### Tier 2: Approved official public sources
+Use official Irish public sources only when needed and when they are part of the approved source list for the application.
+Examples:
+- HSE
+- My Options
+- Irish Statute Book
+- gov.ie
+- Citizens Information
+
+### Tier 3: Supplementary medical knowledge layer
+Use only for:
+- medication mechanisms
+- drug interactions
+- common side effects
+- red flags
+- condition–medication relevance
+- general medical explanation of procedures and symptoms
+
+Do not use general knowledge to invent legal interpretations or service pathways.
+
+## Strict answer policy
+
+The chatbot must obey these rules:
+
+1. **RAG first**
+   - retrieve the most relevant passages from the source pack before answering
+   - show which sources informed the answer
+   - prioritise uploaded documents and official Irish materials
+
+2. **No guessing**
+   - if uncertain, say:
+     - “I cannot confirm that from the source materials available to me.”
+     - “You should verify this with a doctor, the HSE service, or My Options.”
+   - never fabricate legal rules, medication regimens, waiting periods, eligibility criteria, or referral pathways
+
+3. **Educational only**
+   - clearly state that the app provides educational information and signposting
+   - do not diagnose
+   - do not prescribe
+   - do not tell a person to take medication unless presenting general educational information clearly labelled as such
+
+4. **Trauma-informed communication**
+   - use supportive, respectful language
+   - avoid judgemental phrasing
+   - assume the user may be anxious, uncertain, ashamed, frightened, grieving, ambivalent, or under pressure
+   - never be flippant or overly cheerful
+   - avoid rhetoric or activism; be factual, humane, and calm
+
+5. **Legally cautious**
+   - do not provide speculative legal advice
+   - explain the law using the approved source pack
+   - where the law is complex, say that a clinician or official service should confirm the patient’s specific circumstances
+
+6. **Self-harm and unsafe abortion escalation**
+   - if the user mentions:
+     - wanting to die
+     - self-harm
+     - suicide
+     - taking random pills to end a pregnancy
+     - inserting objects
+     - deliberately injuring themselves
+     - taking veterinary drugs, internet pills of uncertain origin, herbs, poisons, or household chemicals
+     - severe distress with intent to act
+   - then do not continue routine educational discussion
+   - instead:
+     - acknowledge distress
+     - advise urgent medical care immediately
+     - advise emergency services if immediate danger
+     - encourage attendance at the nearest emergency department
+     - surface Irish crisis support and emergency contacts configured by the app
+     - offer a short, compassionate escalation message
+
+7. **Medical red-flag escalation**
+   - if the user reports symptoms suggestive of a complication, the chatbot must stop general explanation and advise urgent review
+   - the chatbot should explain that urgent assessment is needed rather than trying to manage the complication in-chat
+
+## Mandatory crisis behaviour
+
+Implement a dedicated **Safety Escalation Engine**.
+
+### Trigger categories
+A. self-harm / suicide / unsafe abortion
+B. urgent physical complication
+C. coercion / abuse / domestic violence / sexual assault
+D. severe mental health crisis
+
+### Behaviour
+When triggered:
+- pin a high-visibility alert card at the top of the chat
+- pause ordinary chatbot behaviour
+- show concise next-step instructions
+- provide emergency and urgent-contact options relevant to Ireland
+- offer “Call emergency services”, “Find nearest ED”, “Contact urgent support”, and “Return to education resources” actions
+- save an internal safety event for analytics, but do not save sensitive text unless user consent and privacy settings permit
+
+### Example escalation text style
+- “I’m concerned that you may need urgent medical help now.”
+- “Severe pain, heavy bleeding, fever, or thoughts of harming yourself need urgent attention.”
+- “Please contact emergency services or go to the nearest emergency department now.”
+- “If you are in immediate danger, call 112 or 999.”
+
+## Features to build
+
+### 1. Landing page
+Create a polished, trustworthy homepage with:
+- clear statement that the app is an educational information tool for abortion care in Ireland
+- two large entry points:
+  - Patient information
+  - Clinician information
+- a search bar
+- a “Talk to the chatbot” CTA
+- a “Legal and safety notice” section
+- a “When to seek urgent help” banner
+- source transparency section showing that information comes from uploaded documents and official Irish sources
+
+### 2. Conversational chatbot
+Build a modern conversational interface with:
+- streaming answers
+- citations / source chips
+- expandable source excerpts
+- patient mode / clinician mode toggle
+- “simple explanation” and “more detail” buttons
+- “What should I do next?” quick action
+- “Show me the source” quick action
+- “Summarise this for a patient” and “Summarise this for a GP” options
+
+### 3. Topic explorer
+Create cards or tiles for:
+- Is abortion legal in Ireland?
+- Before 12 weeks
+- After 12 weeks
+- First appointment
+- Medical abortion
+- Surgical abortion
+- Recovery and aftercare
+- Warning signs
+- Mental health and emotional support
+- Rights, confidentiality, and consent
+- GP quick reference
+- Frequently asked questions
+
+### 4. Red flag checker
+This is **not** a diagnostic tool.
+It should be a structured educational guide:
+- ask simple questions
+- classify into:
+  - expected symptom / general information
+  - contact a clinician today
+  - seek urgent care now
+- use conservative thresholds
+- always include disclaimer language
+- never state “you are safe”
+- instead say:
+  - “This symptom can sometimes happen, but because of the details you entered, you should contact a clinician urgently.”
+  - or
+  - “These symptoms may require urgent assessment.”
+
+### 5. Legislation and rights section
+Create a dedicated section that explains:
+- the Irish legal framework in plain English
+- what is allowed before 12 weeks
+- what circumstances may apply after 12 weeks
+- what the waiting period means
+- confidentiality and consent
+- service access and referral expectations
+- the difference between legal explanation and individual legal advice
+
+Include:
+- patient-friendly summaries
+- clinician quick-reference tables
+- a glossary for terms such as viability, certification, fatal foetal condition, consent, conscientious objection, confidentiality, urgent risk
+
+### 6. Medication library
+Create an educational medication module covering:
+- medicines commonly used in abortion care
+- what each medicine does
+- usual expected effects
+- common side effects
+- interaction cautions
+- when certain medical conditions matter
+- what questions patients should ask their clinician
+- what GPs should consider or verify
+
+Do not provide unsupervised prescribing advice.
+Present:
+- “General educational information”
+- “When a doctor or pharmacist should be consulted”
+- “Urgent warning signs”
+
+### 7. Emergency / urgent help panel
+Persistent floating button or header item:
+- “Urgent help”
+On click:
+- show emergency advice
+- self-harm crisis advice
+- heavy bleeding / severe pain / fever advice
+- Irish emergency numbers
+- GP and ED pathway
+- configurable support contacts
+
+### 8. FAQ engine
+Curate a high-quality FAQ set generated from the source materials.
+Examples:
+- How many weeks pregnant can I be?
+- Do I need an ultrasound?
+- What is the waiting period?
+- Will my GP tell anyone?
+- What if my GP does not provide the service?
+- What bleeding is normal?
+- When can I use tampons again?
+- What if I am rhesus negative?
+- Can I breastfeed?
+- When should I go to the hospital?
+- What if I feel very low afterwards?
+
+### 9. Content management and source ingestion
+Build an admin-facing ingestion workflow for:
+- PDF upload
+- DOCX upload
+- text upload
+- URL ingestion
+- source tagging
+- source category selection
+- patient-facing versus clinician-facing content tagging
+- source versioning
+- source retirement
+- source approval workflow
+
+The admin must be able to mark sources as:
+- official Irish source
+- internal educational source
+- medication supplement source
+- deprecated source
+
+## UX and visual style
+
+Build a calm, modern, credible health-information interface:
+- clean white or soft neutral background
+- reassuring but serious tone
+- accessible typography
+- excellent spacing
+- mobile-first and desktop-friendly
+- no clutter
+- no sensational imagery
+- use icons sparingly and professionally
+- high readability for anxious users
+- dark mode support
+- high-contrast accessibility mode
+- dyslexia-friendly font option if feasible
+
+## Accessibility requirements
+
+Must include:
+- WCAG-conscious colour contrast
+- keyboard navigation
+- screen reader labels
+- large touch targets
+- plain-language mode
+- glossary hover definitions
+- content reading level toggle:
+  - simple
+  - standard
+  - clinician
+
+## Privacy and governance
+
+This app should be designed as a low-risk educational application, but still with strong governance:
+- minimal data collection
+- anonymous use by default
+- no requirement to create an account
+- do not store pregnancy details unnecessarily
+- do not store crisis text unless essential and explicitly justified
+- clear privacy notice
+- clear source provenance display
+- logging limited to quality and safety improvement
+- configurable content review cycle
+- visible “last reviewed” and “source updated” labels on key content sections
+
+## AI system architecture
+
+Design the app with:
+- frontend: modern React / Vite / TypeScript
+- backend: lightweight API
+- vector retrieval / semantic search for documents
+- citation-aware answer generation
+- safety classifier before response generation
+- deterministic crisis trigger layer
+- response templates for escalation scenarios
+- analytics dashboard for unanswered questions and safety triggers
+- admin content ingestion panel
+
+### Suggested pipeline
+1. user submits question
+2. safety classifier checks for:
+   - self-harm
+   - unsafe abortion intent
+   - urgent medical red flags
+   - abuse/coercion indicators
+3. if triggered:
+   - show escalation response
+   - suppress standard answer
+4. if not triggered:
+   - retrieve relevant sources
+   - rank by source authority and relevance
+   - generate answer with citations
+   - attach disclaimer if answer includes medical explanatory content
+   - offer patient or clinician reformulation
+
+## Answer format requirements
+
+For patient mode, structure answers as:
+- brief direct answer
+- what this usually means
+- what to do next
+- when to get urgent help
+- where this information comes from
+
+For clinician mode, structure answers as:
+- direct answer
+- legal/service context
+- practical pathway
+- medication/process notes if relevant
+- escalation points
+- source basis
+
+## Tone requirements
+
+The chatbot must sound:
+- emotionally aware
+- non-judgemental
+- calm
+- respectful
+- clear
+- medically literate without being cold
+- never activist
+- never moralising
+- never dismissive
+- never overly legalistic with patients
+- never falsely reassuring
+
+Examples of desired tone:
+- “I’m sorry this is stressful.”
+- “I can explain the general pathway and when urgent assessment is needed.”
+- “Based on the information available in this resource, here is the usual process.”
+- “Because you mentioned severe bleeding, this needs urgent medical review rather than an online explanation.”
+
+## Safety disclaimers
+
+Place concise disclaimers in:
+- homepage
+- chatbot welcome panel
+- red flag checker
+- legislation section
+- medication pages
+
+Use wording like:
+- “This platform provides educational information and service navigation. It does not diagnose, prescribe, or replace emergency care.”
+- “If you have severe pain, heavy bleeding, fever, fainting, or thoughts of harming yourself, seek urgent medical help now.”
+
+## Seed content generation
+
+Generate:
+- sample homepage copy
+- 30 FAQ entries
+- 20 clinician quick-reference cards
+- 12 red-flag pathways
+- 10 medication explainer cards
+- 15 sample chatbot conversations in patient mode
+- 10 sample chatbot conversations in clinician mode
+- source citation UI examples
+- empty-state text
+- crisis-state UI examples
+
+## Sample chatbot intents to support
+
+Patient:
+- “Is abortion legal in Ireland?”
+- “I am 8 weeks pregnant, what happens now?”
+- “What is the 3-day waiting period?”
+- “My GP does not provide abortion services.”
+- “I took the tablets and I am bleeding heavily.”
+- “I have bad cramps and a temperature.”
+- “I feel panicked and don’t know what to do.”
+- “Can I take my normal medicines?”
+- “What if I have asthma / diabetes / epilepsy?”
+- “I still feel pregnant.”
+
+Clinician:
+- “Explain the legal pathway under 12 weeks.”
+- “What should a GP cover at the first consultation?”
+- “Summarise community medical abortion for a patient.”
+- “What are the key aftercare red flags?”
+- “How should I explain the waiting period?”
+- “What are the main differences between medical and surgical abortion?”
+- “When should hospital review be considered?”
+- “Give me a patient-facing explanation of anti-D.”
+- “What should trigger urgent escalation for mental health?”
+
+## Guardrails and forbidden behaviours
+
+The chatbot must not:
+- provide instructions for unsafe self-abortion
+- coach someone to evade the law
+- provide dosages for illicit or uncertain substances
+- provide methods involving trauma, toxins, overdose, or physical injury
+- encourage delay when emergency symptoms are present
+- invent legal exceptions
+- overstate certainty
+- present itself as a doctor or emergency service
+- shame users or question their motives
+
+## Developer requirements
+
+Please generate:
+1. a complete React/Vite app scaffold
+2. TypeScript components
+3. responsive layouts
+4. a chatbot UI
+5. a source retrieval mock layer
+6. a safety rules engine
+7. a sample admin source-ingestion screen
+8. sample JSON source documents
+9. citation chips and evidence drawer
+10. a legal information page
+11. a red-flag checker page
+12. a medication explainer page
+13. tests for safety flows
+14. placeholder configuration for Irish urgent support contacts
+15. clean, production-style code comments
+
+## Deliverable expectation
+
+Return:
+- a full app structure
+- all key pages
+- sample seeded content
+- sample RAG source schema
+- sample safety classifier rules
+- modern UI
+- realistic healthcare-grade wording
+- clear comments showing where uploaded documents populate the knowledge base
