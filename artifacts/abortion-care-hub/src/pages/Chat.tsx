@@ -40,17 +40,17 @@ export default function Chat() {
   };
 
   const patientQuestions = [
-    "What is the 3-day waiting period?",
-    "Is abortion legal in Ireland?",
-    "I have heavy bleeding after my procedure",
-    "What happens at the first GP visit?",
+    t('chat.q1_patient'),
+    t('chat.q2_patient'),
+    t('chat.q3_patient'),
+    t('chat.q4_patient'),
   ];
 
   const clinicianQuestions = [
-    "Explain the legal pathway under 12 weeks",
-    "Summarise medical abortion medication protocol",
-    "What are the key aftercare red flags requiring ED?",
-    "Criteria for out-of-hours referral after medical abortion",
+    t('chat.q1_clinician'),
+    t('chat.q2_clinician'),
+    t('chat.q3_clinician'),
+    t('chat.q4_clinician'),
   ];
 
   return (
@@ -154,7 +154,7 @@ export default function Chat() {
                       <div className="bg-primary/10 p-2 rounded-lg text-primary">
                         <HeartPulse className="w-4 h-4" />
                       </div>
-                      My Options: 1800 828 010
+                      {t('chat.my_options_contact')}
                     </a>
                     <a
                       href="tel:116123"
@@ -163,7 +163,7 @@ export default function Chat() {
                       <div className="bg-primary/10 p-2 rounded-lg text-primary">
                         <User className="w-4 h-4" />
                       </div>
-                      Samaritans: 116 123
+                      {t('chat.samaritans_contact')}
                     </a>
                   </div>
                 </div>

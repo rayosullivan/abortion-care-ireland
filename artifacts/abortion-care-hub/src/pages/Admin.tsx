@@ -69,11 +69,11 @@ export default function Admin() {
 
       {showAdd && (
         <div className="bg-card border border-border p-5 rounded-3xl shadow-xl mb-8">
-          <h2 className="text-lg font-bold mb-5">Ingest Document</h2>
+          <h2 className="text-lg font-bold mb-5">{t('admin.ingest_doc')}</h2>
           <form className="grid grid-cols-1 md:grid-cols-2 gap-4" onSubmit={handleSave}>
             <div>
               <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
-                Title *
+                {t('admin.title_label')} *
               </label>
               <input
                 type="text"
@@ -86,7 +86,7 @@ export default function Admin() {
             </div>
             <div>
               <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
-                Organisation *
+                {t('admin.org_label')} *
               </label>
               <input
                 type="text"
@@ -99,7 +99,7 @@ export default function Admin() {
             </div>
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
-                URL *
+                {t('admin.url_label')} *
               </label>
               <input
                 type="url"
@@ -112,7 +112,7 @@ export default function Admin() {
             </div>
             <div>
               <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
-                Category
+                {t('admin.category_label')}
               </label>
               <select
                 value={form.category}
@@ -128,7 +128,7 @@ export default function Admin() {
             </div>
             <div>
               <label className="block text-xs font-bold text-foreground mb-1.5 uppercase tracking-wider">
-                Audience
+                {t('admin.audience_label')}
               </label>
               <select
                 value={form.audience}
@@ -150,7 +150,7 @@ export default function Admin() {
               ) : (
                 <Check className="w-4 h-4" />
               )}
-              {saving ? "Saving..." : "Save Source"}
+              {saving ? t('admin.saving') : t('admin.save_source')}
             </button>
           </form>
         </div>
@@ -161,7 +161,7 @@ export default function Admin() {
           <ShieldCheck className="w-4 h-4 text-primary" /> {t('admin.knowledge_base')}
           {sources && (
             <span className="ml-auto text-muted-foreground font-normal text-xs">
-              {sources.length} source{sources.length !== 1 ? "s" : ""}
+              {sources.length}
             </span>
           )}
         </div>
@@ -177,11 +177,11 @@ export default function Admin() {
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-border text-xs text-muted-foreground uppercase tracking-wider">
-                  <th className="px-5 py-3 font-semibold">Title</th>
-                  <th className="px-5 py-3 font-semibold">Organisation</th>
-                  <th className="px-5 py-3 font-semibold">Category</th>
-                  <th className="px-5 py-3 font-semibold">Status</th>
-                  <th className="px-5 py-3 font-semibold">Link</th>
+                  <th className="px-5 py-3 font-semibold">{t('admin.table_title')}</th>
+                  <th className="px-5 py-3 font-semibold">{t('admin.table_org')}</th>
+                  <th className="px-5 py-3 font-semibold">{t('admin.table_category')}</th>
+                  <th className="px-5 py-3 font-semibold">{t('admin.table_status')}</th>
+                  <th className="px-5 py-3 font-semibold">{t('admin.table_link')}</th>
                 </tr>
               </thead>
               <tbody>

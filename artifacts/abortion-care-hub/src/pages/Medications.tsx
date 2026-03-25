@@ -64,7 +64,7 @@ export default function Medications() {
                 {med.what && (
                   <div>
                     <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
-                      <Activity className="w-3.5 h-3.5 text-primary" /> What it is
+                      <Activity className="w-3.5 h-3.5 text-primary" /> {t('medications.what')}
                     </h3>
                     <p className="text-sm text-foreground">{med.what}</p>
                   </div>
@@ -73,7 +73,7 @@ export default function Medications() {
                 {med.howItWorks && (
                   <div>
                     <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
-                      <Info className="w-3.5 h-3.5 text-primary" /> How it works
+                      <Info className="w-3.5 h-3.5 text-primary" /> {t('medications.how_it_works')}
                     </h3>
                     <p className="text-sm text-foreground">{med.howItWorks}</p>
                   </div>
@@ -82,7 +82,7 @@ export default function Medications() {
                 {med.expectedEffects && (
                   <div className="bg-primary/5 rounded-xl p-3.5 border border-primary/10">
                     <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary mb-2">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Expected effects
+                      <CheckCircle2 className="w-3.5 h-3.5" /> {t('medications.expected_effects')}
                     </h3>
                     <p className="text-sm text-foreground/90">{med.expectedEffects}</p>
                   </div>
@@ -91,7 +91,7 @@ export default function Medications() {
                 {med.warnings && (
                   <div>
                     <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-destructive mb-2">
-                      <AlertTriangle className="w-3.5 h-3.5" /> Clinical warnings
+                      <AlertTriangle className="w-3.5 h-3.5" /> {t('medications.clinical_warnings')}
                     </h3>
                     <p className="text-sm text-foreground/90">{med.warnings}</p>
                   </div>
@@ -100,7 +100,7 @@ export default function Medications() {
                 {med.whenToSeekHelp && (
                   <div className="bg-destructive/5 rounded-xl p-3.5 border border-destructive/10">
                     <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-destructive mb-2">
-                      <Phone className="w-3.5 h-3.5" /> When to seek urgent help
+                      <Phone className="w-3.5 h-3.5" /> {t('medications.when_to_seek_help')}
                     </h3>
                     <p className="text-sm text-foreground/90">{med.whenToSeekHelp}</p>
                   </div>
@@ -123,7 +123,7 @@ export default function Medications() {
             </div>
             <div>
               <div className="font-bold text-sm">{t('urgent.emergency')}: 112 / 999</div>
-              <div className="text-xs text-muted-foreground">Severe pain, heavy bleeding, collapse</div>
+              <div className="text-xs text-muted-foreground">{t('medications.severe_pain_desc')}</div>
             </div>
           </a>
           <a
@@ -134,8 +134,8 @@ export default function Medications() {
               <Phone className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-bold text-sm">My Options: 1800 828 010</div>
-              <div className="text-xs text-muted-foreground">Mon–Fri 9am–5pm</div>
+              <div className="font-bold text-sm">{t('contact.my_options')}: {t('contact.my_options_number')}</div>
+              <div className="text-xs text-muted-foreground">{t('contact.my_options_hours')}</div>
             </div>
           </a>
         </div>

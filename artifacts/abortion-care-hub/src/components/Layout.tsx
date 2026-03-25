@@ -67,8 +67,8 @@ export function Layout({ children }: { children: ReactNode }) {
                 <HeartPulse className="w-6 h-6" />
               </div>
               <div>
-                <span className="font-display font-bold text-lg leading-none block text-foreground">Care Hub</span>
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Ireland Education</span>
+                <span className="font-display font-bold text-lg leading-none block text-foreground">{t('brand.name')}</span>
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{t('brand.tagline')}</span>
               </div>
             </Link>
 
@@ -118,7 +118,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <button 
                   onClick={() => setLangMenuOpen(!langMenuOpen)}
                   className="flex items-center gap-2 px-3 py-2 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors text-sm font-medium"
-                  aria-label="Select language"
+                  aria-label={t('aria.select_language')}
                 >
                   {LANGUAGES.find(l => l.code === language)?.flag}
                   <span className="hidden sm:inline">{LANGUAGES.find(l => l.code === language)?.code.toUpperCase()}</span>
@@ -153,7 +153,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <button 
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="md:hidden p-2 rounded-xl bg-secondary text-foreground"
-                aria-label="Toggle menu"
+                aria-label={t('aria.toggle_menu')}
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -217,7 +217,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className="bg-muted py-12 border-t border-border mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-muted-foreground">
           <HeartPulse className="w-8 h-8 mx-auto mb-4 text-muted-foreground/50" />
-          <p className="mb-4 font-medium text-foreground">Abortion Care Ireland Education Hub</p>
+          <p className="mb-4 font-medium text-foreground">{t('brand.full_name')}</p>
           <p className="text-sm max-w-2xl mx-auto">
             {t('footer.disclaimer')}
           </p>

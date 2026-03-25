@@ -74,14 +74,14 @@ export default function RedFlags() {
       setResult({
         level: isUrgent ? "seek_urgent_care" : isMonitor ? "contact_clinician" : "expected",
         message: isUrgent
-          ? "Based on your symptoms, seek urgent medical care now. Go to your nearest Emergency Department or call 999/112."
+          ? t('redflags.fallback_urgent')
           : isMonitor
-            ? "Contact a healthcare professional today — your GP or the clinic where you received care."
-            : "The symptoms you described can be expected after an abortion procedure. If anything worsens, contact a clinician.",
+            ? t('redflags.fallback_monitor')
+            : t('redflags.fallback_expected'),
         matchedPathways: [],
-        disclaimer: "This is general educational guidance only. It is not a medical diagnosis. Always seek professional advice if concerned.",
+        disclaimer: t('redflags.fallback_disclaimer'),
         emergencyContacts: isUrgent
-          ? [{ name: "Emergency Services", number: "112 / 999", description: "Fire, Ambulance, Garda", available: "24/7" }]
+          ? [{ name: t('contact.emergency_services'), number: t('contact.emergency_number'), description: t('contact.emergency_desc'), available: t('contact.available_24_7') }]
           : [],
       });
       setStep(3);
@@ -278,8 +278,8 @@ export default function RedFlags() {
                           <Phone className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-bold text-foreground">Emergency Services: 112 or 999</div>
-                          <div className="text-xs text-muted-foreground">Available 24/7</div>
+                          <div className="font-bold text-foreground">{t('contact.emergency_services')}: {t('contact.emergency_number')}</div>
+                          <div className="text-xs text-muted-foreground">{t('contact.available_24_7')}</div>
                         </div>
                       </a>
                       <a
@@ -290,8 +290,8 @@ export default function RedFlags() {
                           <HeartPulse className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-bold text-foreground">My Options: 1800 828 010</div>
-                          <div className="text-xs text-muted-foreground">Mon–Fri 9am–5pm</div>
+                          <div className="font-bold text-foreground">{t('contact.my_options')}: {t('contact.my_options_number')}</div>
+                          <div className="text-xs text-muted-foreground">{t('contact.my_options_hours')}</div>
                         </div>
                       </a>
                     </div>
@@ -302,7 +302,7 @@ export default function RedFlags() {
                   <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 mb-5">
                     <div className="flex items-center gap-3 text-amber-700 mb-3">
                       <ShieldAlert className="w-7 h-7" />
-                      <h3 className="text-xl font-bold">Contact a clinician today</h3>
+                      <h3 className="text-xl font-bold">{t('redflags.contact_clinician_today')}</h3>
                     </div>
                     <p className="text-foreground mb-4">{result.message}</p>
                     <a
@@ -313,8 +313,8 @@ export default function RedFlags() {
                         <HeartPulse className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="font-bold text-foreground">My Options: 1800 828 010</div>
-                        <div className="text-xs text-muted-foreground">Mon–Fri 9am–5pm</div>
+                        <div className="font-bold text-foreground">{t('contact.my_options')}: {t('contact.my_options_number')}</div>
+                        <div className="text-xs text-muted-foreground">{t('contact.my_options_hours')}</div>
                       </div>
                     </a>
                   </div>
@@ -324,7 +324,7 @@ export default function RedFlags() {
                   <div className="bg-primary/5 border-2 border-primary/30 rounded-2xl p-5 mb-5">
                     <div className="flex items-center gap-3 text-primary mb-3">
                       <Info className="w-7 h-7" />
-                      <h3 className="text-xl font-bold">These symptoms appear expected</h3>
+                      <h3 className="text-xl font-bold">{t('redflags.symptoms_expected')}</h3>
                     </div>
                     <p className="text-foreground">{result.message}</p>
                   </div>

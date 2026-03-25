@@ -151,6 +151,47 @@ paths:
           content:
             text/event-stream: {}
 
+  /chat:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to the abortion care chatbot
+      description: >
+        Streams an AI-generated response as Server-Sent Events (SSE).
+        Each event is either a content chunk (`data: {"content": "..."}`)
+        or a done signal (`data: {"done": true}`).
+        If the message triggers a safety escalation, the response may
+        include an `[ESCALATION:...]` marker in the content.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: SSE stream of chat response chunks
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: >
+                  Server-Sent Event stream. Each event has the form
+                  `data: {"content": "..."}` for partial tokens, or
+                  `data: {"done": true}` to signal completion.
+        "400":
+          description: Bad request — missing or invalid message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /faqs:
     get:
       operationId: listFaqs
@@ -618,6 +659,40 @@ components:
         - audience
         - status
         - lastReviewed
+
+    ChatRequest:
+      type: object
+      required:
+        - message
+        - mode
+        - language
+      properties:
+        message:
+          type: string
+          description: The user's message to the chatbot
+          example: "What is the 3-day waiting period?"
+        mode:
+          type: string
+          enum: [patient, clinician]
+          description: The user mode — affects response style and detail
+        language:
+          type: string
+          description: BCP-47 language code for the response language
+          example: "en"
+        history:
+          type: array
+          description: Previous messages in the conversation (optional)
+          items:
+            type: object
+            required:
+              - role
+              - content
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
 
     CreateSourceBody:
       type: object

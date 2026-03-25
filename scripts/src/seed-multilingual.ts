@@ -499,4 +499,137 @@ export async function seedMultilingual() {
   ]);
 
   console.log("Multilingual medications seeded.");
+
+  await seedIrish();
+}
+
+async function seedIrish() {
+  console.log("Seeding Irish (ga) content...");
+
+  await db.insert(faqs).values([
+    {
+      question: "An bhfuil ginmhilleadh dleathach in Éirinn?",
+      answer: "Tá. Tá ginmhilleadh dleathach in Éirinn faoin Acht Sláinte (Rialáil Críochnú Toirchis) 2018, a tháinig i bhfeidhm an 1 Eanáir 2019. Ceadaíonn an tAcht ginmhilleadh ar iarratas go dtí 12 sheachtain de thoircheas. Tar éis 12 sheachtain, ní féidir ginmhilleadh a dhéanamh ach i gcúinsí sonracha — nuair atá riosca don tsaol nó don tsláinte, nuair a dhiagnóisítear riocht fataíoch maotháin, nó i gcásanna éigeandála.",
+      mode: "both",
+      category: "Legality",
+      lang: "ga",
+    },
+    {
+      question: "Go dtí cé mhéad seachtain is féidir liom ginmhilleadh a fháil in Éirinn?",
+      answer: "Tá ginmhilleadh ar iarratas ar fáil go dtí 12 sheachtain de thoircheas (ón gcéad lá den tréimhse deiridh). Tá tréimhse fanachta éigeantach 3 lá ann — ní mór don dochtúir deimhniú a eisiúint ar a laghad 3 lá roimh an nós imeachta. Tar éis 12 sheachtain, ní féidir ginmhilleadh a dhéanamh ach i gcúinsí dlíthiúla sonracha.",
+      mode: "patient",
+      category: "Legality",
+      lang: "ga",
+    },
+    {
+      question: "Conas rochtain a fháil ar sheirbhísí ginmhillte in Éirinn?",
+      answer: "Tá seirbhísí ginmhillte in Éirinn ar fáil trí: (1) Do dhochtúir teaghlaigh — soláthraíonn go leor dochtúirí teaghlaigh ginmhilleadh leighis go dtí 9–10 seachtain. (2) Clinic pleanála teaghlaigh. (3) Ospidéal — i gcásanna tar éis 12 sheachtain nó le deacrachtaí. Is féidir leat freisin glaoch a chur ar My Options: 1800 828 010 (líne shaor in aisce) chun seirbhís i do cheantar a aimsiú.",
+      mode: "patient",
+      category: "Access",
+      lang: "ga",
+    },
+    {
+      question: "Cad é ginmhilleadh leighis?",
+      answer: "Baineann ginmhilleadh leighis úsáid as dhá chógas a thógtar ceann i ndiaidh a chéile. Ar dtús tógtar mifepristone (blocálann sé an prógaistéarón atá de dhíth chun toircheas a chothabháil). 24–48 uair an chloig ina dhiaidh sin tógtar misoprostol (cruthaíonn sé comhbhrú bráiste agus astaíonn an toircheas). Tá an modh seo ar fáil de ghnáth go dtí 9–12 sheachtain de thoircheas.",
+      mode: "both",
+      category: "Procedure",
+      lang: "ga",
+    },
+    {
+      question: "Cathain ba chóir dom dul chuig an ospidéal tar éis ginmhillte leighis?",
+      answer: "Lorg cabhair leighis láithreach má: tá tú ag sú níos mó ná 2 ceannaisc thiubha in aghaidh na huaire ar feadh breis agus 2 uair an chloig; tá pian ghéar agat nach laghdaíonn le cógais phianmhúcháin; tá teocht coirp os cionn 38°C; tá scaoileadh drochbholtaigh agat; tá meadhrán ort nó d'éalaigh tú i laige; tá pian ag barr na gualainn agat (d'fhéadfadh sé seo a léiriú fuiliú inmheánach). I gcás amhrais, glaoigh ar 112 nó téigh go dtí an Roinn Éigeandála.",
+      mode: "both",
+      category: "Safety",
+      lang: "ga",
+    },
+    {
+      question: "Cad is My Options ann?",
+      answer: "Is é My Options líne ghutháin agus seirbhís comhrá ar líne shaor in aisce, rúnda HSE. Is féidir leat glaoch ar 1800 828 010 (Luan–Aoine, 9r.n.–5i.n.) chun labhairt le comhairleoir faoi do roghanna maidir le toircheas, lena n-áirítear seirbhísí ginmhillte in Éirinn. Is féidir leo cabhrú leat seirbhís i do cheantar a aimsiú.",
+      mode: "patient",
+      category: "Access",
+      lang: "ga",
+    },
+    {
+      question: "An gcoimeádfaidh mo dhochtúir rúndacht?",
+      answer: "Coimeádfaidh. Tá comhairliúcháin faoi ghinmhilleadh rúnda, mar atá gach comhairliúchán leighis. Ní féidir leis an dochtúir eolas faoi do chúram a roinnt gan do chead, ach amháin sa chás go bhfuil bagairt thromchúiseach ar do shaol nó ar shaol duine eile. Má tá imní ort faoin rúndacht, is féidir leat labhairt le My Options sula dtéann tú chuig an dochtúir.",
+      mode: "patient",
+      category: "Rights",
+      lang: "ga",
+    },
+    {
+      question: "Cad iad comharthaí ionfhabhtaithe tar éis ginmhillte?",
+      answer: "Is iad comharthaí ionfhabhtaithe tar éis ginmhillte: fiabhras os cionn 38°C; scaoileadh drochbholtaigh ó ghinn; pian ag méadú (seachas ag laghdú); caillteanas fola leanúnach nó ag dul in olcas; tinneas ginearálta nó creathanna. Má tá aon cheann de na siomptóim seo ort, déan teagmháil le do dhochtúir nó clinic chomh luath agus is féidir. Má tá fiabhras ard agat le pian ghéar, téigh go dtí an Roinn Éigeandála nó glaoigh ar 999.",
+      mode: "both",
+      category: "Safety",
+      lang: "ga",
+    },
+  ]).onConflictDoNothing();
+
+  await db.insert(topics).values([
+    {
+      slug: "rochtain-ar-sheirbhisi",
+      title: "Rochtain ar Sheirbhísí Ginmhillte",
+      summary: "Conas seirbhísí ginmhillte a fháil in Éirinn: do dhochtúir teaghlaigh, clinicí agus ospidéil.",
+      body: "In Éirinn, is féidir rochtain a fháil ar sheirbhísí ginmhillte trí do dhochtúir teaghlaigh, clinic pleanála teaghlaigh nó ospidéal. Soláthraíonn go leor dochtúirí teaghlaigh ginmhilleadh leighis go dtí 9–10 seachtain de thoircheas. Do chúinsí níos déanaí nó níos casta, cuireann ospidéil cúram ar fáil. Is féidir le My Options (1800 828 010) cabhrú leat seirbhís i do cheantar a aimsiú.",
+      mode: "patient",
+      category: "Access",
+      lang: "ga",
+    },
+    {
+      slug: "an-dlí-in-éirinn",
+      title: "An Dlí maidir le Ginmhilleadh in Éirinn",
+      summary: "Forbhreathnú ar an Acht Sláinte (Rialáil Críochnú Toirchis) 2018 agus ar na cosáin dhlíthiúla.",
+      body: "Rialaíonn an tAcht Sláinte (Rialáil Críochnú Toirchis) 2018 ginmhilleadh in Éirinn. Ceadaíonn Alt 12 ginmhilleadh ar iarratas go dtí 12 sheachtain le tréimhse fanachta 3 lá. Tar éis 12 sheachtain, baineann Ailt 9, 10 agus 11 le cásanna ina bhfuil riosca don tsaol nó don tsláinte nó riocht fataíoch maotháin. Ní mór don dhochtúir atá ag diúltú i gcoinne a c(h)oinsiasa atreorú iomchuí a sholáthar.",
+      mode: "clinician",
+      category: "Legislation",
+      lang: "ga",
+    },
+    {
+      slug: "ginmhilleadh-leighis-ga",
+      title: "Ginmhilleadh Leighis: Mifepristone agus Misoprostol",
+      summary: "Eolas leighis ar na cógas a úsáidtear i nginmhilleadh leighis in Éirinn.",
+      body: "Úsáideann ginmhilleadh leighis dhá chógas: mifepristone agus misoprostol. Tógtar mifepristone ar dtús, blocálann sé prógaistéarón. 24–48 uair an chloig ina dhiaidh sin tógtar misoprostol, a cruthaíonn comhbhrú bráiste agus astaíonn an toircheas. Is gnách go dtosaíonn creatha agus caillteanas fola laistigh de 30–60 nóiméad tar éis misoprostol a thógáil. Tá an próiseas seo de ghnáth ar fáil go dtí 9–12 sheachtain de thoircheas.",
+      mode: "both",
+      category: "Procedure",
+      lang: "ga",
+    },
+    {
+      slug: "iarchuirm-sábháilteacht-ga",
+      title: "Iarchuirm agus Sábháilteacht tar éis Ginmhillte",
+      summary: "Cad ba chóir a bheith ag súil leis tar éis ginmhillte agus cathain le cabhair a lorg.",
+      body: "Tar éis ginmhillte, ba chóir duit súil a bheith agat le caillteanas fola agus creatha ar feadh roinnt laethanta go seachtainí. Lorg cabhair leighis láithreach má tá caillteanas fola trom agat (níos mó ná 2 ceannaisc thiubha in uair an chloig), fiabhras ard, scaoileadh drochbholtaigh nó pian ghéar. Cuireadh coinne leantach ar siúl de ghnáth 4–6 seachtaine tar éis an nóis imeachta chun a dheimhniú go n-éirigh leis.",
+      mode: "both",
+      category: "Aftercare",
+      lang: "ga",
+    },
+  ]).onConflictDoNothing();
+
+  await db.insert(medications).values([
+    {
+      name: "Mifepristone",
+      genericName: "Mifepristone (Mifegyne)",
+      what: "Is é mifepristone an chéad chógas a úsáidtear i nginmhilleadh leighis. Is é taibléad é a thógtar ó bhéal.",
+      howItWorks: "Oibríonn mifepristone trí bhlocáil a chur ar an hormón prógaistéarón. Teastaíonn prógaistéarón chun toircheas a chothabháil. Nuair a bhlocáiltear prógaistéarón, briseann líneáil na bronn agus ní féidir leis an toircheas leanúint ar aghaidh.",
+      expectedEffects: "Tar éis mifepristone a thógáil is féidir go mbeidh caillteanas fola éadrom nó braoiníní agat. Ní bhíonn mórán difríochta ag an gcuid is mó de dhaoine. Tarlaíonn na príomhéifeachtaí tar éis an dara cógas, misoprostol, a thógáil.",
+      sideEffects: "Masmas, braoiníní éadroma nó caillteanas fola. Go hannamh, caillteanas fola níos mó sula dtógtar misoprostol.",
+      interactions: "Is féidir le mifepristone idirghníomhú le: frithchnapadáin, corticostéaróidigh fadtéarmacha, roinnt cógas frith-thitimis, NSAIDanna (sábháilte de ghnáth tar éis, ach ní roimh, mifepristone). Inis do do dhochtúir faoi gach cógas a thógann tú i gcónaí.",
+      warnings: "Ná húsáid má: tá asma neamhrialaithe agat; tá tú ag tógáil corticostéaróidigh fadtéarmacha; tá galair thromchúiseacha ae, duán nó croí agat; tá neamhord faireoga adranálacha agat; tá neamhord cnaipín agat.",
+      whenToSeekHelp: "Lorg cúram práinneach má tá caillteanas fola an-trom nó pian ghéar agat sula dtógann tú misoprostol.",
+      lang: "ga",
+    },
+    {
+      name: "Misoprostol",
+      genericName: "Misoprostol (Cytotec)",
+      what: "Is é misoprostol an dara cógas a úsáidtear i nginmhilleadh leighis. Tógtar é 24–48 uair an chloig tar éis mifepristone. Tagann sé i bhfoirm taibléad beag a chuirtear faoin teanga, idir an leiceann agus an corcach, nó go vaiginéach.",
+      howItWorks: "Is próstatglandin é misoprostol. Cruthaíonn sé comhbhrú bráiste agus bogann sé ceirbheacs na bronn, rud a chuireann faoi deara go hastaíonn an toircheas as an mbronn.",
+      expectedEffects: "Tosaíonn creatha pianmhara agus pian laistigh de 30–60 nóiméad. Tosaíonn caillteanas fola agus éiríonn sé trom — níos mó ná gnáthtréimhse. Astaítear téachtáin agus fíochán toirchis. Tá masmas, aiseag, buinneach, creatha agus taoide teasa coitianta. Astaítear formhór na fíocháin toirchis de ghnáth laistigh de 4–8 uair an chloig. Laghdaíonn an caillteanas fola de réir a chéile sna 1–2 sheachtain ina dhiaidh sin.",
+      sideEffects: "Masmas agus aiseag (an-choitianta); buinneach; creatha; taoide teasa; tinneas cinn; meadhrán. Is féidir le hantaighéan masmas agus ibuprofen a thógáil 30–60 nóiméad roimh misoprostol cabhrú.",
+      interactions: "Is féidir le NSAIDanna (ibuprofen) éifeachtacht misoprostol a laghdú beagán má thógtar iad ag an am céanna; tá sé sábháilte ibuprofen a thógáil tar éis misoprostol le haghaidh pian.",
+      warnings: "I ndaoine le ceasarach roimhe, iompraíonn misoprostol riosca beagán ardaithe de reo bronn, go háirithe ag toirchis níos déanaí. Má bhí ceasarach agat, inis do do dhochtúir roimh misoprostol a thógáil.",
+      whenToSeekHelp: "Lorg cúram práinneach má: tá an caillteanas fola ag sú níos mó ná 2 ceannaisc thiubha in uair an chloig ar feadh 2+ uair; tá pian ghéar agat nach rialítear le pianmhúcháin; forbraíonn tú fiabhras ard (os cionn 38°C); tá scaoileadh drochbholtaigh agat; nó mothaíonn tú nó d'éalaigh tú i laige.",
+      lang: "ga",
+    },
+  ]).onConflictDoNothing();
+
+  console.log("Irish (ga) content seeded.");
 }
