@@ -14,7 +14,8 @@ import {
   Menu,
   X,
   Stethoscope,
-  User
+  User,
+  BookOpenCheck
 } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -32,7 +33,7 @@ const LANGUAGES = [
 export function Layout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [location] = useLocation();
-  const { mode, setMode, language, setLanguage, setUrgentHelpOpen } = useAppStore();
+  const { mode, setMode, language, setLanguage, setUrgentHelpOpen, readingLevel, setReadingLevel } = useAppStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
 
@@ -111,6 +112,31 @@ export function Layout({ children }: { children: ReactNode }) {
                 >
                   <Stethoscope className="w-3.5 h-3.5" />
                   {t('mode.clinician')}
+                </button>
+              </div>
+
+              <div className="hidden sm:flex bg-secondary p-1 rounded-xl" title={t('reading_level.toggle_hint', 'Reading level')}>
+                <button
+                  onClick={() => setReadingLevel('plain')}
+                  className={clsx(
+                    "px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all",
+                    readingLevel === 'plain' ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  )}
+                  aria-label={t('reading_level.plain', 'Plain language')}
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  {t('reading_level.plain_short', 'Plain')}
+                </button>
+                <button
+                  onClick={() => setReadingLevel('clinical')}
+                  className={clsx(
+                    "px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all",
+                    readingLevel === 'clinical' ? "bg-background text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  )}
+                  aria-label={t('reading_level.clinical', 'Clinical language')}
+                >
+                  <BookOpenCheck className="w-3.5 h-3.5" />
+                  {t('reading_level.clinical_short', 'Clinical')}
                 </button>
               </div>
 

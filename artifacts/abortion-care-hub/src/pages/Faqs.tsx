@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAppStore } from "@/store/app-store";
 import { useTranslation } from "react-i18next";
 import { HelpCircle, ChevronDown, Search } from "lucide-react";
@@ -10,7 +10,15 @@ export default function Faqs() {
   const { t } = useTranslation();
   const { mode, language } = useAppStore();
   const [openIdx, setOpenIdx] = useState<number | null>(null);
-  const [search, setSearch] = useState("");
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const [search, setSearch] = useState(urlParams.get("q") ?? "");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q) setSearch(q);
+  }, []);
 
   const { data: allFaqs, isLoading } = useListFaqs({ mode, lang: language });
 

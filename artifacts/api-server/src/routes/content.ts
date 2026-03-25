@@ -1,28 +1,38 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { faqs, topics, medications, sources } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, or } from "drizzle-orm";
 
 const router: IRouter = Router();
 
 router.get("/faqs", async (req, res) => {
   try {
     const { mode, lang = "en" } = req.query as { mode?: string; lang?: string };
-    let query = db.select().from(faqs).where(eq(faqs.lang, lang));
 
-    const allFaqs = await db
-      .select()
-      .from(faqs)
-      .where(
-        mode && mode !== "all"
-          ? and(eq(faqs.lang, lang), eq(faqs.mode, mode))
-          : eq(faqs.lang, lang)
-      );
+    const modeFilter =
+      mode && mode !== "all"
+        ? and(
+            eq(faqs.lang, lang),
+            or(eq(faqs.mode, mode), eq(faqs.mode, "both"))
+          )
+        : eq(faqs.lang, lang);
+
+    let allFaqs = await db.select().from(faqs).where(modeFilter);
 
     if (allFaqs.length === 0) {
-      const enFaqs = await db.select().from(faqs).where(eq(faqs.lang, "en"));
-      res.json(enFaqs);
-      return;
+      const enModeFilter =
+        mode && mode !== "all"
+          ? or(eq(faqs.mode, mode), eq(faqs.mode, "both"))
+          : undefined;
+      const enQuery = db
+        .select()
+        .from(faqs)
+        .where(
+          enModeFilter
+            ? and(eq(faqs.lang, "en"), enModeFilter)
+            : eq(faqs.lang, "en")
+        );
+      allFaqs = await enQuery;
     }
 
     res.json(allFaqs);
