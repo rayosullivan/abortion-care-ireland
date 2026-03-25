@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { safetyEvents } from "@workspace/db";
-import { EMERGENCY_CONTACTS } from "../lib/safety-classifier.js";
+import { getEmergencyContacts } from "../lib/safety-classifier.js";
 
 const router: IRouter = Router();
 
@@ -164,7 +164,7 @@ router.post("/redflags/check", async (req, res) => {
     const message = MESSAGES[level][lang] ?? MESSAGES[level]["en"];
     const disclaimer = DISCLAIMER[lang] ?? DISCLAIMER["en"];
 
-    const emergencyContacts = level === "seek_urgent_care" ? EMERGENCY_CONTACTS : [];
+    const emergencyContacts = level === "seek_urgent_care" ? getEmergencyContacts(lang) : [];
 
     res.json({ level, message, matchedPathways, disclaimer, emergencyContacts });
   } catch (err) {

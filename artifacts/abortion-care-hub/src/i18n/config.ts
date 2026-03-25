@@ -4,6 +4,15 @@ import { initReactI18next } from 'react-i18next';
 const SUPPORTED_LANGS = ['en', 'ga', 'pl', 'ro', 'pt', 'uk'];
 
 function detectLanguage(): string {
+  try {
+    const zustandRaw = localStorage.getItem('abortion-hub-storage');
+    if (zustandRaw) {
+      const zustand = JSON.parse(zustandRaw);
+      const lang = zustand?.state?.language;
+      if (lang && SUPPORTED_LANGS.includes(lang)) return lang;
+    }
+  } catch {
+  }
   const stored = localStorage.getItem('language');
   if (stored && SUPPORTED_LANGS.includes(stored)) return stored;
   const browser = navigator.language.split('-')[0];

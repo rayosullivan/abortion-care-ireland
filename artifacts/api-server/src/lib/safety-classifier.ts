@@ -99,44 +99,64 @@ export function classifySafety(message: string): EscalationResult {
   return { triggered: false, matchedPhrases: [] };
 }
 
-export const EMERGENCY_CONTACTS = [
-  {
-    name: "Emergency Services",
-    number: "112 / 999",
-    description: "Fire, Ambulance, Garda (Police)",
-    available: "24/7",
-  },
-  {
-    name: "My Options",
-    number: "1800 828 010",
-    description: "Free confidential support for unplanned pregnancy, including abortion information",
-    available: "Mon–Fri 9am–5pm",
-  },
-  {
-    name: "Samaritans Ireland",
-    number: "116 123",
-    description: "Free 24-hour emotional support and crisis line",
-    available: "24/7",
-  },
-  {
-    name: "Women's Aid",
-    number: "1800 341 900",
-    description: "Free confidential support for women experiencing domestic abuse",
-    available: "24/7",
-  },
-  {
-    name: "Pieta",
-    number: "116 123",
-    description: "Crisis support for suicide and self-harm",
-    available: "24/7",
-  },
-  {
-    name: "CARI",
-    number: "1890 924 567",
-    description: "Support for victims of child abuse",
-    available: "Mon–Fri 9am–5pm",
-  },
-];
+type ContactEntry = { name: string; number: string; description: string; available: string };
+
+const EMERGENCY_CONTACTS_BY_LANG: Record<string, ContactEntry[]> = {
+  en: [
+    { name: "Emergency Services", number: "112 / 999", description: "Fire, Ambulance, Garda (Police)", available: "24/7" },
+    { name: "My Options", number: "1800 828 010", description: "Free confidential support for unplanned pregnancy, including abortion information", available: "Mon–Fri 9am–5pm" },
+    { name: "Samaritans Ireland", number: "116 123", description: "Free 24-hour emotional support and crisis line", available: "24/7" },
+    { name: "Women's Aid", number: "1800 341 900", description: "Free confidential support for women experiencing domestic abuse", available: "24/7" },
+    { name: "Pieta", number: "116 123", description: "Crisis support for suicide and self-harm", available: "24/7" },
+    { name: "CARI", number: "1890 924 567", description: "Support for victims of child abuse", available: "Mon–Fri 9am–5pm" },
+  ],
+  ga: [
+    { name: "Seirbhísí Éigeandála", number: "112 / 999", description: "Tine, Otharcharr, Garda", available: "24/7" },
+    { name: "My Options", number: "1800 828 010", description: "Tacaíocht rúnda saor in aisce do thoircheas gan choinne, lena n-áirítear eolas ginmhillte", available: "Luan–Aoine 9r.n.–5i.n." },
+    { name: "Samaritans Éireann", number: "116 123", description: "Tacaíocht mhothúchánach saor in aisce 24 uair an chloig", available: "24/7" },
+    { name: "Women's Aid", number: "1800 341 900", description: "Tacaíocht rúnda saor in aisce do mhná a bhíonn faoi dhrochúsáid baile", available: "24/7" },
+    { name: "Pieta", number: "116 123", description: "Tacaíocht ghéarchéime do fhéinmharú agus féindochar", available: "24/7" },
+    { name: "CARI", number: "1890 924 567", description: "Tacaíocht d'íospartaigh mhí-úsáide leanaí", available: "Luan–Aoine 9r.n.–5i.n." },
+  ],
+  pl: [
+    { name: "Służby ratunkowe", number: "112 / 999", description: "Straż pożarna, pogotowie, policja", available: "24/7" },
+    { name: "My Options", number: "1800 828 010", description: "Bezpłatne, poufne wsparcie w przypadku nieplanowanej ciąży, w tym informacje o aborcji", available: "Pon–Pt 9:00–17:00" },
+    { name: "Samaritans Ireland", number: "116 123", description: "Bezpłatne 24-godzinne wsparcie emocjonalne i linia kryzysowa", available: "24/7" },
+    { name: "Women's Aid", number: "1800 341 900", description: "Bezpłatne, poufne wsparcie dla kobiet doświadczających przemocy domowej", available: "24/7" },
+    { name: "Pieta", number: "116 123", description: "Wsparcie kryzysowe w przypadku myśli samobójczych i samookaleczenia", available: "24/7" },
+    { name: "CARI", number: "1890 924 567", description: "Wsparcie dla ofiar przemocy wobec dzieci", available: "Pon–Pt 9:00–17:00" },
+  ],
+  ro: [
+    { name: "Servicii de urgență", number: "112 / 999", description: "Pompieri, Ambulanță, Poliție", available: "24/7" },
+    { name: "My Options", number: "1800 828 010", description: "Sprijin gratuit și confidențial pentru sarcini neplanificate, inclusiv informații despre avort", available: "Lun–Vin 9:00–17:00" },
+    { name: "Samaritans Ireland", number: "116 123", description: "Sprijin emoțional gratuit 24 de ore și linie de criză", available: "24/7" },
+    { name: "Women's Aid", number: "1800 341 900", description: "Sprijin gratuit și confidențial pentru femeile care suferă abuz domestic", available: "24/7" },
+    { name: "Pieta", number: "116 123", description: "Sprijin în criză pentru suicid și auto-vătămare", available: "24/7" },
+    { name: "CARI", number: "1890 924 567", description: "Sprijin pentru victimele abuzului asupra copiilor", available: "Lun–Vin 9:00–17:00" },
+  ],
+  pt: [
+    { name: "Serviços de Emergência", number: "112 / 999", description: "Bombeiros, Ambulância, Polícia", available: "24/7" },
+    { name: "My Options", number: "1800 828 010", description: "Apoio gratuito e confidencial para gravidez não planeada, incluindo informação sobre aborto", available: "Seg–Sex 9h–17h" },
+    { name: "Samaritans Ireland", number: "116 123", description: "Apoio emocional gratuito 24 horas e linha de crise", available: "24/7" },
+    { name: "Women's Aid", number: "1800 341 900", description: "Apoio gratuito e confidencial para mulheres em situação de violência doméstica", available: "24/7" },
+    { name: "Pieta", number: "116 123", description: "Apoio em crise para suicídio e automutilação", available: "24/7" },
+    { name: "CARI", number: "1890 924 567", description: "Apoio para vítimas de abuso infantil", available: "Seg–Sex 9h–17h" },
+  ],
+  uk: [
+    { name: "Екстрені служби", number: "112 / 999", description: "Пожежна охорона, швидка допомога, поліція", available: "Цілодобово" },
+    { name: "My Options", number: "1800 828 010", description: "Безкоштовна конфіденційна підтримка при незапланованій вагітності, включаючи інформацію про аборт", available: "Пн–Пт 9:00–17:00" },
+    { name: "Samaritans Ireland", number: "116 123", description: "Безкоштовна 24-годинна емоційна підтримка та кризова лінія", available: "Цілодобово" },
+    { name: "Women's Aid", number: "1800 341 900", description: "Безкоштовна конфіденційна підтримка для жінок, які страждають від домашнього насильства", available: "Цілодобово" },
+    { name: "Pieta", number: "116 123", description: "Кризова підтримка при суїцидальних думках та самоушкодженні", available: "Цілодобово" },
+    { name: "CARI", number: "1890 924 567", description: "Підтримка для жертв жорстокого поводження з дітьми", available: "Пн–Пт 9:00–17:00" },
+  ],
+};
+
+export const EMERGENCY_CONTACTS = EMERGENCY_CONTACTS_BY_LANG.en;
+
+export function getEmergencyContacts(language: string = "en"): ContactEntry[] {
+  return EMERGENCY_CONTACTS_BY_LANG[language] ?? EMERGENCY_CONTACTS_BY_LANG.en;
+}
 
 export function buildEscalationMessage(category: EscalationCategory, language: string = "en"): string {
   const messages: Record<EscalationCategory, Record<string, string>> = {

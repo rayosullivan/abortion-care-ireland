@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import { conversations, messages } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { openai } from "@workspace/integrations-openai-ai-server";
-import { classifySafety, buildEscalationMessage, EMERGENCY_CONTACTS } from "../lib/safety-classifier.js";
+import { classifySafety, buildEscalationMessage, getEmergencyContacts } from "../lib/safety-classifier.js";
 import { buildSystemPrompt } from "../lib/system-prompts.js";
 
 const router: IRouter = Router();
@@ -170,7 +170,8 @@ router.post("/conversations/:id/messages", async (req, res) => {
         escalated: true,
       });
 
-      res.write(`data: ${JSON.stringify({ content: escalationText, escalated: true, category: safetyCheck.category, emergencyContacts: EMERGENCY_CONTACTS })}\n\n`);
+      const responseLanguage = language ?? conv.language ?? "en";
+      res.write(`data: ${JSON.stringify({ content: escalationText, escalated: true, category: safetyCheck.category, emergencyContacts: getEmergencyContacts(responseLanguage) })}\n\n`);
       res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
       res.end();
       return;
