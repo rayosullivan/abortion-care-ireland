@@ -18,12 +18,20 @@ import clsx from "clsx";
 import { motion } from "framer-motion";
 import type { EmergencyContact } from "@/hooks/use-chat-stream";
 
+const EMERGENCY_NUMBERS = new Set(["112", "999"]);
+
 function getFallbackContacts(): EmergencyContact[] {
   return [
     { name: "My Options (HSE)", number: "1800 828 010", description: "Free HSE unplanned pregnancy support", available: "Mon-Fri 9am-5pm" },
     { name: "Samaritans", number: "116 123", description: "Mental health crisis support", available: "24/7" },
     { name: "Women's Aid", number: "1800 341 900", description: "Domestic abuse support", available: "24/7" },
   ];
+}
+
+function hasEmergencyContact(contacts: EmergencyContact[]): boolean {
+  return contacts.some((c) =>
+    EMERGENCY_NUMBERS.has(c.number.replace(/\s/g, ""))
+  );
 }
 
 export default function Chat() {
@@ -147,27 +155,48 @@ export default function Chat() {
                   </div>
                   <p className="text-sm font-semibold text-foreground">{t('chat.escalation_contacts')}</p>
                   <div className="bg-background rounded-xl p-4 border border-destructive/20 space-y-2.5">
-                    <a
-                      href="tel:112"
-                      className="flex items-center gap-3 text-foreground font-bold hover:text-destructive transition-colors"
-                    >
-                      <div className="bg-destructive/10 p-2 rounded-lg text-destructive">
-                        <AlertTriangle className="w-4 h-4" />
-                      </div>
-                      {t('urgent.emergency')}: 112 / 999
-                    </a>
-                    {(msg.emergencyContacts ?? getFallbackContacts()).map((contact) => (
-                      <a
-                        key={contact.number}
-                        href={`tel:${contact.number.replace(/\s/g, "")}`}
-                        className="flex items-center gap-3 text-foreground font-semibold hover:text-primary transition-colors"
-                      >
-                        <div className="bg-primary/10 p-2 rounded-lg text-primary">
-                          <HeartPulse className="w-4 h-4" />
-                        </div>
-                        <span><span className="font-bold">{contact.name}</span>: {contact.number}</span>
-                      </a>
-                    ))}
+                    {(() => {
+                      const contacts = msg.emergencyContacts ?? getFallbackContacts();
+                      const showEmergencyRow = !hasEmergencyContact(contacts);
+                      return (
+                        <>
+                          {showEmergencyRow && (
+                            <a
+                              href="tel:112"
+                              className="flex items-center gap-3 text-foreground font-bold hover:text-destructive transition-colors"
+                            >
+                              <div className="bg-destructive/10 p-2 rounded-lg text-destructive">
+                                <AlertTriangle className="w-4 h-4" />
+                              </div>
+                              {t('urgent.emergency')}: 112 / 999
+                            </a>
+                          )}
+                          {contacts.map((contact) => (
+                            <a
+                              key={contact.number}
+                              href={`tel:${contact.number.replace(/\s/g, "")}`}
+                              className={`flex items-center gap-3 text-foreground font-semibold hover:text-primary transition-colors ${
+                                EMERGENCY_NUMBERS.has(contact.number.replace(/\s/g, ""))
+                                  ? "!hover:text-destructive font-bold"
+                                  : ""
+                              }`}
+                            >
+                              <div className={`p-2 rounded-lg ${
+                                EMERGENCY_NUMBERS.has(contact.number.replace(/\s/g, ""))
+                                  ? "bg-destructive/10 text-destructive"
+                                  : "bg-primary/10 text-primary"
+                              }`}>
+                                {EMERGENCY_NUMBERS.has(contact.number.replace(/\s/g, ""))
+                                  ? <AlertTriangle className="w-4 h-4" />
+                                  : <HeartPulse className="w-4 h-4" />
+                                }
+                              </div>
+                              <span><span className="font-bold">{contact.name}</span>: {contact.number}</span>
+                            </a>
+                          ))}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               ) : (

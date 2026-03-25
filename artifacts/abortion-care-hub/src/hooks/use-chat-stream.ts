@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/store/app-store";
 
 export interface EmergencyContact {
@@ -17,12 +18,52 @@ export interface ChatMessage {
   emergencyContacts?: EmergencyContact[];
 }
 
+function processSSELine(
+  line: string,
+  state: {
+    fullContent: string;
+    isEscalated: boolean;
+    sources: string[];
+    emergencyContacts: EmergencyContact[] | undefined;
+  }
+): { done: boolean } {
+  if (!line.startsWith("data: ") || line.length <= 6) return { done: false };
+  const dataStr = line.substring(6).trim();
+  if (dataStr === "[DONE]") return { done: false };
+
+  try {
+    const data = JSON.parse(dataStr);
+
+    if (data.done) {
+      if (data.sources) state.sources = data.sources;
+      return { done: true };
+    }
+
+    if (data.content) {
+      state.fullContent += data.content;
+    }
+
+    if (data.escalated) {
+      state.isEscalated = true;
+    }
+
+    if (data.emergencyContacts) {
+      state.emergencyContacts = data.emergencyContacts;
+    }
+  } catch {
+    // ignore unparseable lines — they may be partial chunks reassembled on next read
+  }
+
+  return { done: false };
+}
+
 export function useChatStream() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [conversationId, setConversationId] = useState<number | null>(null);
   const { mode, language } = useAppStore();
   const abortControllerRef = useRef<AbortController | null>(null);
+  const { t } = useTranslation();
 
   const sendMessage = async (content: string) => {
     if (!content.trim()) return;
@@ -42,7 +83,13 @@ export function useChatStream() {
     ]);
 
     let currentConvId = conversationId;
-    let currentEmergencyContacts: EmergencyContact[] | undefined;
+
+    const streamState = {
+      fullContent: "",
+      isEscalated: false,
+      sources: [] as string[],
+      emergencyContacts: undefined as EmergencyContact[] | undefined,
+    };
 
     try {
       if (!currentConvId) {
@@ -77,61 +124,49 @@ export function useChatStream() {
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
-      let fullContent = "";
-      let isEscalated = false;
-      let sources: string[] = [];
+      let lineBuffer = "";
 
-      while (true) {
+      outer: while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split("\n");
+        lineBuffer += decoder.decode(value, { stream: true });
+
+        const lines = lineBuffer.split("\n");
+        lineBuffer = lines.pop() ?? "";
 
         for (const line of lines) {
-          if (!line.startsWith("data: ") || line.length <= 6) continue;
-          const dataStr = line.substring(6).trim();
-          if (dataStr === "[DONE]") continue;
+          const trimmed = line.trimEnd();
+          if (!trimmed) continue;
+          const { done: streamDone } = processSSELine(trimmed, streamState);
 
-          try {
-            const data = JSON.parse(dataStr);
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId
+                ? {
+                    ...m,
+                    content: streamState.fullContent,
+                    escalated: streamState.isEscalated,
+                    emergencyContacts: streamState.emergencyContacts,
+                  }
+                : m
+            )
+          );
 
-            if (data.done) {
-              if (data.sources) sources = data.sources;
-              break;
-            }
-
-            if (data.content) {
-              fullContent += data.content;
-
-              if (
-                data.escalated ||
-                fullContent.includes("[ESCALATION:")
-              ) {
-                isEscalated = true;
-                if (data.emergencyContacts) {
-                  currentEmergencyContacts = data.emergencyContacts;
-                }
-              }
-
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === assistantId
-                    ? { ...m, content: fullContent, escalated: isEscalated, emergencyContacts: currentEmergencyContacts }
-                    : m
-                )
-              );
-            }
-          } catch {
-            // ignore parse errors for partial chunks
-          }
+          if (streamDone) break outer;
         }
       }
 
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
-            ? { ...m, content: fullContent, escalated: isEscalated, sources, emergencyContacts: currentEmergencyContacts }
+            ? {
+                ...m,
+                content: streamState.fullContent,
+                escalated: streamState.isEscalated,
+                sources: streamState.sources,
+                emergencyContacts: streamState.emergencyContacts,
+              }
             : m
         )
       );
@@ -145,7 +180,7 @@ export function useChatStream() {
               ? {
                   ...m,
                   content:
-                    "Sorry, I encountered an error connecting to the service. Please try again.",
+                    t("common.error"),
                 }
               : m
           )
