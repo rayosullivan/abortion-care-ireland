@@ -177,9 +177,9 @@ export default function Landing() {
             {t('landing.trust_desc')}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <span className="px-4 py-2 bg-secondary rounded-lg text-sm font-medium text-secondary-foreground">HSE My Options</span>
-            <span className="px-4 py-2 bg-secondary rounded-lg text-sm font-medium text-secondary-foreground">RCPI Clinical Guidelines</span>
-            <span className="px-4 py-2 bg-secondary rounded-lg text-sm font-medium text-secondary-foreground">Irish Statute Book</span>
+            <span className="px-4 py-2 bg-secondary rounded-lg text-sm font-medium text-secondary-foreground">{t('landing.trust_badge_hse')}</span>
+            <span className="px-4 py-2 bg-secondary rounded-lg text-sm font-medium text-secondary-foreground">{t('landing.trust_badge_rcpi')}</span>
+            <span className="px-4 py-2 bg-secondary rounded-lg text-sm font-medium text-secondary-foreground">{t('landing.trust_badge_statute')}</span>
           </div>
         </div>
       </section>

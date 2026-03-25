@@ -68,7 +68,7 @@ export function UrgentHelpModal() {
                   <HeartPulse className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-foreground">My Options (HSE)</h3>
+                  <h3 className="font-bold text-lg text-foreground">{t('urgent.my_options_name')}</h3>
                   <p className="text-muted-foreground">{t('urgent.my_options')}</p>
                 </div>
               </a>
@@ -78,7 +78,7 @@ export function UrgentHelpModal() {
                   <HeartPulse className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-foreground">Samaritans</h3>
+                  <h3 className="font-bold text-lg text-foreground">{t('urgent.samaritans_name')}</h3>
                   <p className="text-muted-foreground">{t('urgent.samaritans')}</p>
                 </div>
               </a>
@@ -88,7 +88,7 @@ export function UrgentHelpModal() {
                   <ShieldAlert className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-foreground">Women's Aid</h3>
+                  <h3 className="font-bold text-lg text-foreground">{t('urgent.womens_aid_name')}</h3>
                   <p className="text-muted-foreground">{t('urgent.womens_aid')}</p>
                 </div>
               </a>

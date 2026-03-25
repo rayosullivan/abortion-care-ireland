@@ -16,6 +16,15 @@ import {
 import ReactMarkdown from "react-markdown";
 import clsx from "clsx";
 import { motion } from "framer-motion";
+import type { EmergencyContact } from "@/hooks/use-chat-stream";
+
+function getFallbackContacts(): EmergencyContact[] {
+  return [
+    { name: "My Options (HSE)", number: "1800 828 010", description: "Free HSE unplanned pregnancy support", available: "Mon-Fri 9am-5pm" },
+    { name: "Samaritans", number: "116 123", description: "Mental health crisis support", available: "24/7" },
+    { name: "Women's Aid", number: "1800 341 900", description: "Domestic abuse support", available: "24/7" },
+  ];
+}
 
 export default function Chat() {
   const { t } = useTranslation();
@@ -147,24 +156,18 @@ export default function Chat() {
                       </div>
                       {t('urgent.emergency')}: 112 / 999
                     </a>
-                    <a
-                      href="tel:1800828010"
-                      className="flex items-center gap-3 text-foreground font-bold hover:text-primary transition-colors"
-                    >
-                      <div className="bg-primary/10 p-2 rounded-lg text-primary">
-                        <HeartPulse className="w-4 h-4" />
-                      </div>
-                      {t('chat.my_options_contact')}
-                    </a>
-                    <a
-                      href="tel:116123"
-                      className="flex items-center gap-3 text-foreground font-semibold hover:text-primary transition-colors"
-                    >
-                      <div className="bg-primary/10 p-2 rounded-lg text-primary">
-                        <User className="w-4 h-4" />
-                      </div>
-                      {t('chat.samaritans_contact')}
-                    </a>
+                    {(msg.emergencyContacts ?? getFallbackContacts()).map((contact) => (
+                      <a
+                        key={contact.number}
+                        href={`tel:${contact.number.replace(/\s/g, "")}`}
+                        className="flex items-center gap-3 text-foreground font-semibold hover:text-primary transition-colors"
+                      >
+                        <div className="bg-primary/10 p-2 rounded-lg text-primary">
+                          <HeartPulse className="w-4 h-4" />
+                        </div>
+                        <span><span className="font-bold">{contact.name}</span>: {contact.number}</span>
+                      </a>
+                    ))}
                   </div>
                 </div>
               ) : (

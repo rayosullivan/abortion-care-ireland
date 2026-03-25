@@ -81,7 +81,7 @@ export default function Admin() {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
-                placeholder="e.g. Clinical Guidelines 2024"
+                placeholder={t('admin.title_placeholder')}
               />
             </div>
             <div>
@@ -94,7 +94,7 @@ export default function Admin() {
                 value={form.organisation}
                 onChange={(e) => setForm({ ...form, organisation: e.target.value })}
                 className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
-                placeholder="e.g. HSE, RCPI, Irish Statute Book"
+                placeholder={t('admin.org_placeholder')}
               />
             </div>
             <div className="md:col-span-2">
@@ -107,7 +107,7 @@ export default function Admin() {
                 value={form.url}
                 onChange={(e) => setForm({ ...form, url: e.target.value })}
                 className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
-                placeholder="https://..."
+                placeholder={t('admin.url_placeholder')}
               />
             </div>
             <div>
@@ -119,11 +119,11 @@ export default function Admin() {
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
                 className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
               >
-                <option>Official guidance</option>
-                <option>Legislation</option>
-                <option>Patient information</option>
-                <option>Professional guidance</option>
-                <option>Research</option>
+                <option value="Official guidance">{t('admin.cat_official')}</option>
+                <option value="Legislation">{t('admin.cat_legislation')}</option>
+                <option value="Patient information">{t('admin.cat_patient_info')}</option>
+                <option value="Professional guidance">{t('admin.cat_professional')}</option>
+                <option value="Research">{t('admin.cat_research')}</option>
               </select>
             </div>
             <div>
@@ -135,9 +135,9 @@ export default function Admin() {
                 onChange={(e) => setForm({ ...form, audience: e.target.value })}
                 className="w-full p-3 rounded-xl border border-border focus:border-primary outline-none bg-background text-sm"
               >
-                <option value="both">Both (patient & clinician)</option>
-                <option value="patient">Patient</option>
-                <option value="clinician">Clinician</option>
+                <option value="both">{t('admin.aud_both')}</option>
+                <option value="patient">{t('admin.aud_patient')}</option>
+                <option value="clinician">{t('admin.aud_clinician')}</option>
               </select>
             </div>
             <button

@@ -1,12 +1,20 @@
 import { useState, useRef } from "react";
 import { useAppStore } from "@/store/app-store";
 
+export interface EmergencyContact {
+  name: string;
+  number: string;
+  description: string;
+  available: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   sources?: string[];
   escalated?: boolean;
+  emergencyContacts?: EmergencyContact[];
 }
 
 export function useChatStream() {
@@ -34,6 +42,7 @@ export function useChatStream() {
     ]);
 
     let currentConvId = conversationId;
+    let currentEmergencyContacts: EmergencyContact[] | undefined;
 
     try {
       if (!currentConvId) {
@@ -100,12 +109,15 @@ export function useChatStream() {
                 fullContent.includes("[ESCALATION:")
               ) {
                 isEscalated = true;
+                if (data.emergencyContacts) {
+                  currentEmergencyContacts = data.emergencyContacts;
+                }
               }
 
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === assistantId
-                    ? { ...m, content: fullContent, escalated: isEscalated }
+                    ? { ...m, content: fullContent, escalated: isEscalated, emergencyContacts: currentEmergencyContacts }
                     : m
                 )
               );
@@ -119,7 +131,7 @@ export function useChatStream() {
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
-            ? { ...m, content: fullContent, escalated: isEscalated, sources }
+            ? { ...m, content: fullContent, escalated: isEscalated, sources, emergencyContacts: currentEmergencyContacts }
             : m
         )
       );
