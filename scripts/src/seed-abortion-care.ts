@@ -1,5 +1,6 @@
 import { db } from "@workspace/db";
 import { faqs, topics, medications, sources } from "@workspace/db";
+import { seedMultilingual } from "./seed-multilingual.js";
 
 async function seed() {
   console.log("Seeding abortion care hub data...");
@@ -588,6 +589,9 @@ async function seed() {
   ]);
 
   console.log("Medications seeded.");
+
+  await seedMultilingual();
+
   console.log("All seed data inserted successfully.");
 }
 

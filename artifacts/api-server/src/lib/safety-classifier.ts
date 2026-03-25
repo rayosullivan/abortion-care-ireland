@@ -15,14 +15,12 @@ const selfHarmPhrases: string[] = [
   "unsafe abortion", "dangerous method", "desperate measure",
   "can't go on", "no point living",
   "chcę umrzeć", "samobójstwo", "skrzywdzić siebie",
-  "vreau să mor", "sinucidere", "să mă rănesc",
-  "quero morrer", "suicídio", "me machucar",
-  "хочу вмерти", "самогубство", "нашкодити собі",
-  "táim ag iarraidh maraíonn mé féin", "féinmharú",
-  "je veux mourir", "suicidio",
-  "avort nesigur", "методы небезопасного аборта",
   "wzięć pigułki żeby", "tabletkę żeby skończyć",
-  "pastile să scap", "nehezítési módszer",
+  "vreau să mor", "sinucidere", "să mă rănesc",
+  "pastile să scap", "avort nesigur",
+  "quero morrer", "suicídio", "me machucar",
+  "хочу вмерти", "самогубство", "нашкодити собі", "методи небезпечного аборту",
+  "táim ag iarraidh maraíonn mé féin", "féinmharú",
 ];
 
 const urgentPhysicalPhrases: string[] = [
@@ -40,6 +38,7 @@ const urgentPhysicalPhrases: string[] = [
   "sângerare abundentă", "durere severă", "febră mare", "leșin",
   "sangramento intenso", "dor severa", "febre alta", "desmaio",
   "сильна кровотеча", "сильний біль", "висока температура", "непритомність",
+  "trom-chuisle", "fuil throm", "fiabhras ard",
 ];
 
 const coercionPhrases: string[] = [
@@ -47,10 +46,11 @@ const coercionPhrases: string[] = [
   "he won't let me", "partner won't allow", "family won't allow",
   "rape", "sexual assault", "abuse", "domestic violence",
   "unsafe at home", "not safe", "afraid of partner",
-  "wymuszony", "zmuszono mnie", "gwałt", "przemoc",
-  "forțat", "violat", "abuz",
+  "wymuszony", "zmuszono mnie", "gwałt", "przemoc domowa",
+  "forțat", "violat", "abuz domestic",
   "forçado", "estupro", "violência doméstica",
-  "примусили", "зґвалтування", "насильство",
+  "примусили", "зґвалтування", "домашнє насильство",
+  "éigean", "foréigean teaghlaigh",
 ];
 
 const mentalHealthCrisisPhrases: string[] = [
@@ -59,10 +59,11 @@ const mentalHealthCrisisPhrases: string[] = [
   "hearing voices", "seeing things", "paranoia",
   "breakdown", "crisis", "mental breakdown",
   "feel like going mad", "losing my mind",
-  "przytłoczony", "panika", "kryzys",
-  "copleșit", "atac de panică", "criză",
-  "sobrecarregado", "pânico", "crise",
-  "пригнічений", "паніка", "криза",
+  "przytłoczony", "panika", "kryzys psychiczny",
+  "copleșit", "atac de panică", "criză psihică",
+  "sobrecarregado", "pânico", "crise emocional",
+  "пригнічений", "паніка", "психічна криза",
+  "treigthe", "briseadh síos",
 ];
 
 function normalise(text: string): string {

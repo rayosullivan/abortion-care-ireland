@@ -77,6 +77,9 @@ const resources = {
       "topics.subtitle": "Comprehensive guides on abortion care in Ireland, based on HSE and RCPI clinical guidelines.",
       "topics.read_guide": "Read guide",
       "topics.back": "Back to Topics",
+      "topics.error_load": "Topic not found or failed to load. Please check the URL and try again.",
+      "topics.sources_label": "Sources",
+      "topics.last_reviewed": "Last reviewed:",
 
       "redflags.title": "Symptom & Red Flag Checker",
       "redflags.subtitle": "Select any symptoms you are experiencing to check if you need to contact a clinician. This tool provides educational guidance based on RCPI and HSE guidelines.",
@@ -206,6 +209,9 @@ const resources = {
       "topics.subtitle": "Treoir chuimsitheach ar chúram ginmhillte in Éirinn, bunaithe ar threoirlínte cliniciúla FSS agus RCPI.",
       "topics.read_guide": "Léigh treoir",
       "topics.back": "Ar ais go Míreanna",
+      "topics.error_load": "Ábhar gan aimsiú nó theip air luchtú. Seiceáil an URL agus déan iarracht arís.",
+      "topics.sources_label": "Foinsí",
+      "topics.last_reviewed": "Athbhreithnithe:",
 
       "redflags.title": "Seiceálaí Siomptóm & Comharthaí Contúirte",
       "redflags.subtitle": "Roghnaigh aon siomptóim atá ort le seiceáil an gá duit dul i dteagmháil le cliniceoir.",
@@ -335,6 +341,9 @@ const resources = {
       "topics.subtitle": "Kompleksowe przewodniki dotyczące opieki aborcyjnej w Irlandii, oparte na wytycznych klinicznych HSE i RCPI.",
       "topics.read_guide": "Czytaj przewodnik",
       "topics.back": "Powrót do Tematów",
+      "topics.error_load": "Temat nie został znaleziony lub nie udało się go załadować. Sprawdź adres URL i spróbuj ponownie.",
+      "topics.sources_label": "Źródła",
+      "topics.last_reviewed": "Ostatnia weryfikacja:",
 
       "redflags.title": "Sprawdzanie Objawów i Sygnałów Alarmowych",
       "redflags.subtitle": "Zaznacz wszelkie objawy, które odczuwasz, aby sprawdzić, czy należy skontaktować się z klinicystą.",
@@ -464,6 +473,9 @@ const resources = {
       "topics.subtitle": "Ghiduri complete despre îngrijirea avortului în Irlanda, bazate pe ghidurile clinice HSE și RCPI.",
       "topics.read_guide": "Citiți ghidul",
       "topics.back": "Înapoi la Subiecte",
+      "topics.error_load": "Subiectul nu a fost găsit sau nu s-a putut încărca. Verificați URL-ul și încercați din nou.",
+      "topics.sources_label": "Surse",
+      "topics.last_reviewed": "Ultima revizuire:",
 
       "redflags.title": "Verificator de Simptome și Semne de Alarmă",
       "redflags.subtitle": "Selectați orice simptome pe care le experimentați pentru a verifica dacă trebuie să contactați un clinician.",
@@ -593,6 +605,9 @@ const resources = {
       "topics.subtitle": "Guias abrangentes sobre cuidados de aborto na Irlanda, baseados nas diretrizes clínicas do HSE e RCPI.",
       "topics.read_guide": "Ler guia",
       "topics.back": "Voltar aos Tópicos",
+      "topics.error_load": "Tópico não encontrado ou falha ao carregar. Verifique o URL e tente novamente.",
+      "topics.sources_label": "Fontes",
+      "topics.last_reviewed": "Última revisão:",
 
       "redflags.title": "Verificador de Sintomas e Sinais de Alerta",
       "redflags.subtitle": "Selecione quaisquer sintomas que esteja a experimentar para verificar se precisa de contactar um clínico.",
@@ -722,6 +737,9 @@ const resources = {
       "topics.subtitle": "Комплексні посібники з догляду при аборті в Ірландії, засновані на клінічних рекомендаціях HSE та RCPI.",
       "topics.read_guide": "Читати посібник",
       "topics.back": "Назад до Тем",
+      "topics.error_load": "Тему не знайдено або не вдалося завантажити. Перевірте URL і спробуйте ще раз.",
+      "topics.sources_label": "Джерела",
+      "topics.last_reviewed": "Остання перевірка:",
 
       "redflags.title": "Перевірка Симптомів і Тривожних Ознак",
       "redflags.subtitle": "Виберіть будь-які симптоми, які ви відчуваєте, щоб перевірити, чи потрібно звернутися до лікаря.",

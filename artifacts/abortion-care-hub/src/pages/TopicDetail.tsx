@@ -3,10 +3,12 @@ import { ArrowLeft, BookOpen, AlertTriangle, FileText } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useGetTopic } from "@workspace/api-client-react";
 import { useAppStore } from "@/store/app-store";
+import { useTranslation } from "react-i18next";
 
 export default function TopicDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { language } = useAppStore();
+  const { t } = useTranslation();
 
   const { data: topic, isLoading, isError } = useGetTopic(slug ?? "", { lang: language });
 
@@ -16,7 +18,7 @@ export default function TopicDetail() {
         href="/topics"
         className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary font-medium mb-6 transition-colors text-sm"
       >
-        <ArrowLeft className="w-4 h-4" /> Back to Topics
+        <ArrowLeft className="w-4 h-4" /> {t("topics.back")}
       </Link>
 
       {isLoading && (
@@ -25,7 +27,7 @@ export default function TopicDetail() {
 
       {isError && (
         <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-5 text-destructive">
-          Topic not found or failed to load. Please check the URL and try again.
+          {t("topics.error_load")}
         </div>
       )}
 
@@ -45,7 +47,7 @@ export default function TopicDetail() {
           <div className="bg-secondary/50 rounded-2xl p-5 border border-border flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5" /> Sources
+                <AlertTriangle className="w-3.5 h-3.5" /> {t("topics.sources_label")}
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {(topic.sources as string[] | undefined)?.map((s: string) => (
@@ -61,7 +63,7 @@ export default function TopicDetail() {
             </div>
             {topic.lastReviewed && (
               <p className="text-xs text-muted-foreground shrink-0">
-                Last reviewed: {topic.lastReviewed}
+                {t("topics.last_reviewed")} {topic.lastReviewed}
               </p>
             )}
           </div>

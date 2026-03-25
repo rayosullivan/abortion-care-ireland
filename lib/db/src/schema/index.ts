@@ -5,3 +5,5 @@ export * from "./topics";
 export * from "./medications";
 export * from "./sources";
 export * from "./safety_events";
+export * from "./chat_sessions";
+export * from "./red_flag_pathways";
