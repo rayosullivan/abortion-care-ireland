@@ -54,7 +54,7 @@ export default function Admin() {
           <button
             onClick={() => refetch()}
             className="p-2 rounded-xl border border-border bg-card hover:bg-secondary transition-colors"
-            title="Refresh"
+            title={t('common.refresh')}
           >
             <RefreshCw className="w-4 h-4 text-muted-foreground" />
           </button>

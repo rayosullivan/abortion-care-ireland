@@ -258,6 +258,7 @@ const resources = {
       "common.loading": "Loading...",
       "common.error": "Something went wrong. Please try again.",
       "common.not_found": "Page not found.",
+      "common.refresh": "Refresh",
     }
   },
 
@@ -498,6 +499,7 @@ const resources = {
       "common.loading": "Ag lódáil...",
       "common.error": "Earráid. Déan iarracht arís.",
       "common.not_found": "Leathanach gan aimsiú.",
+      "common.refresh": "Athnuaigh",
     }
   },
 
@@ -738,6 +740,7 @@ const resources = {
       "common.loading": "Ładowanie...",
       "common.error": "Coś poszło nie tak. Spróbuj ponownie.",
       "common.not_found": "Strona nie znaleziona.",
+      "common.refresh": "Odśwież",
     }
   },
 
@@ -978,6 +981,7 @@ const resources = {
       "common.loading": "Se încarcă...",
       "common.error": "Ceva a mers greșit. Vă rugăm să încercați din nou.",
       "common.not_found": "Pagina nu a fost găsită.",
+      "common.refresh": "Reîncarcă",
     }
   },
 
@@ -1218,6 +1222,7 @@ const resources = {
       "common.loading": "A carregar...",
       "common.error": "Algo correu mal. Por favor, tente novamente.",
       "common.not_found": "Página não encontrada.",
+      "common.refresh": "Atualizar",
     }
   },
 
@@ -1458,6 +1463,7 @@ const resources = {
       "common.loading": "Завантаження...",
       "common.error": "Щось пішло не так. Будь ласка, спробуйте ще раз.",
       "common.not_found": "Сторінку не знайдено.",
+      "common.refresh": "Оновити",
     }
   },
 };

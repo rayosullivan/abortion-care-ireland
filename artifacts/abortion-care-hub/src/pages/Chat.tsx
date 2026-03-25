@@ -20,14 +20,6 @@ import type { EmergencyContact } from "@/hooks/use-chat-stream";
 
 const EMERGENCY_NUMBERS = new Set(["112", "999"]);
 
-function getFallbackContacts(): EmergencyContact[] {
-  return [
-    { name: "My Options (HSE)", number: "1800 828 010", description: "Free HSE unplanned pregnancy support", available: "Mon-Fri 9am-5pm" },
-    { name: "Samaritans", number: "116 123", description: "Mental health crisis support", available: "24/7" },
-    { name: "Women's Aid", number: "1800 341 900", description: "Domestic abuse support", available: "24/7" },
-  ];
-}
-
 function hasEmergencyContact(contacts: EmergencyContact[]): boolean {
   return contacts.some((c) =>
     EMERGENCY_NUMBERS.has(c.number.replace(/\s/g, ""))
@@ -37,6 +29,14 @@ function hasEmergencyContact(contacts: EmergencyContact[]): boolean {
 export default function Chat() {
   const { t } = useTranslation();
   const { mode } = useAppStore();
+
+  function getFallbackContacts(): EmergencyContact[] {
+    return [
+      { name: t("urgent.my_options_name"), number: "1800 828 010", description: "", available: "" },
+      { name: t("urgent.samaritans_name"), number: "116 123", description: "", available: "" },
+      { name: t("urgent.womens_aid_name"), number: "1800 341 900", description: "", available: "" },
+    ];
+  }
   const { messages, isStreaming, sendMessage } = useChatStream();
   const [input, setInput] = useState("");
   const endOfMessagesRef = useRef<HTMLDivElement>(null);

@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { safetyEvents } from "@workspace/db";
+import { safetyEvents, redFlagPathways } from "@workspace/db";
 import { getEmergencyContacts } from "../lib/safety-classifier.js";
 
 const router: IRouter = Router();
@@ -14,79 +14,41 @@ interface RedFlagBody {
 
 type RedFlagLevel = "expected" | "contact_clinician" | "seek_urgent_care";
 
-interface Pathway {
-  symptoms: string[];
+interface CachedPathway {
+  symptomKey: string;
   level: RedFlagLevel;
   name: string;
 }
 
-const RED_FLAG_PATHWAYS: Pathway[] = [
-  {
-    name: "Severe haemorrhage",
-    symptoms: ["soaking_pads", "heavy_bleeding_severe", "dizzy_collapse"],
-    level: "seek_urgent_care",
-  },
-  {
-    name: "Sepsis indicators",
-    symptoms: ["high_fever", "foul_discharge", "severe_pain"],
-    level: "seek_urgent_care",
-  },
-  {
-    name: "Possible ectopic",
-    symptoms: ["shoulder_tip_pain", "severe_one_sided_pain", "heavy_bleeding_severe"],
-    level: "seek_urgent_care",
-  },
-  {
-    name: "Severe pain",
-    symptoms: ["severe_pain"],
-    level: "seek_urgent_care",
-  },
-  {
-    name: "High fever",
-    symptoms: ["high_fever"],
-    level: "seek_urgent_care",
-  },
-  {
-    name: "Collapse or near-collapse",
-    symptoms: ["dizzy_collapse"],
-    level: "seek_urgent_care",
-  },
-  {
-    name: "Self-harm / crisis",
-    symptoms: ["thoughts_self_harm"],
-    level: "seek_urgent_care",
-  },
-  {
-    name: "Incomplete abortion",
-    symptoms: ["no_bleeding_expected", "still_positive"],
-    level: "contact_clinician",
-  },
-  {
-    name: "Infection signs",
-    symptoms: ["foul_discharge", "mild_fever"],
-    level: "contact_clinician",
-  },
-  {
-    name: "Moderate pain",
-    symptoms: ["moderate_pain"],
-    level: "contact_clinician",
-  },
-  {
-    name: "Prolonged heavy bleeding",
-    symptoms: ["heavy_bleeding_moderate"],
-    level: "contact_clinician",
-  },
-  {
-    name: "Emotional distress",
-    symptoms: ["emotional_distress"],
-    level: "contact_clinician",
-  },
-  {
-    name: "Normal post-procedure symptoms",
-    symptoms: ["light_bleeding", "mild_cramping", "nausea", "fatigue"],
-    level: "expected",
-  },
-];
+let pathwayCache: CachedPathway[] | null = null;
+let pathwayCacheAt = 0;
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+function urgencyToLevel(urgencyLevel: string): RedFlagLevel {
+  if (urgencyLevel === "emergency") return "seek_urgent_care";
+  if (urgencyLevel === "gp_urgent") return "contact_clinician";
+  return "expected";
+}
+
+async function getPathways(): Promise<CachedPathway[]> {
+  const now = Date.now();
+  if (pathwayCache && now - pathwayCacheAt < CACHE_TTL_MS) {
+    return pathwayCache;
+  }
+
+  const rows = await db
+    .select()
+    .from(redFlagPathways)
+    .where(undefined);
+
+  pathwayCache = rows.map((r) => ({
+    symptomKey: r.symptomKey,
+    level: urgencyToLevel(r.urgencyLevel),
+    name: r.clinicalNoteEn ?? r.recommendedAction.substring(0, 60),
+  }));
+  pathwayCacheAt = now;
+  return pathwayCache;
+}
 
 const MESSAGES: Record<RedFlagLevel, Record<string, string>> = {
   seek_urgent_care: {
@@ -124,16 +86,15 @@ const DISCLAIMER: Record<string, string> = {
   uk: "Це лише загальні освітні рекомендації. Це не медичний діагноз. Завжди звертайтесь за професійною медичною порадою, якщо вас щось турбує.",
 };
 
-function assessRedFlags(symptoms: string[], procedureType: string): {
+function assessRedFlags(symptoms: string[], pathways: CachedPathway[]): {
   level: RedFlagLevel;
   matchedPathways: string[];
 } {
   const symptomSet = new Set(symptoms);
-  const matched: Pathway[] = [];
+  const matched: CachedPathway[] = [];
 
-  for (const pathway of RED_FLAG_PATHWAYS) {
-    const hasAll = pathway.symptoms.some((s) => symptomSet.has(s));
-    if (hasAll) {
+  for (const pathway of pathways) {
+    if (symptomSet.has(pathway.symptomKey)) {
       matched.push(pathway);
     }
   }
@@ -157,9 +118,10 @@ function assessRedFlags(symptoms: string[], procedureType: string): {
 
 router.post("/redflags/check", async (req, res) => {
   try {
-    const { symptoms = [], procedureType = "unknown", lang = "en" } = req.body as RedFlagBody;
+    const { symptoms = [], procedureType: _procedureType = "unknown", lang = "en" } = req.body as RedFlagBody;
 
-    const { level, matchedPathways } = assessRedFlags(symptoms, procedureType);
+    const pathways = await getPathways();
+    const { level, matchedPathways } = assessRedFlags(symptoms, pathways);
 
     const message = MESSAGES[level][lang] ?? MESSAGES[level]["en"];
     const disclaimer = DISCLAIMER[lang] ?? DISCLAIMER["en"];
