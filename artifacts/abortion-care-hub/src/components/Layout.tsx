@@ -147,7 +147,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   aria-label={t('aria.select_language')}
                 >
                   {LANGUAGES.find(l => l.code === language)?.flag}
-                  <span className="hidden sm:inline">{LANGUAGES.find(l => l.code === language)?.code.toUpperCase()}</span>
+                  <span className="hidden sm:inline">{LANGUAGES.find(l => l.code === language)?.label}</span>
                 </button>
                 
                 <AnimatePresence>

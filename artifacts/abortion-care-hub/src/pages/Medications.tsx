@@ -1,7 +1,7 @@
 import { useListMedications } from "@workspace/api-client-react";
 import { useAppStore } from "@/store/app-store";
 import { useTranslation } from "react-i18next";
-import { Pill, AlertTriangle, Activity, CheckCircle2, Info, Phone } from "lucide-react";
+import { Pill, AlertTriangle, Activity, CheckCircle2, Info, Phone, Zap, Layers } from "lucide-react";
 
 export default function Medications() {
   const { t } = useTranslation();
@@ -85,6 +85,24 @@ export default function Medications() {
                       <CheckCircle2 className="w-3.5 h-3.5" /> {t('medications.expected_effects')}
                     </h3>
                     <p className="text-sm text-foreground/90">{med.expectedEffects}</p>
+                  </div>
+                )}
+
+                {med.sideEffects && (
+                  <div>
+                    <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600 mb-2">
+                      <Zap className="w-3.5 h-3.5" /> {t('medications.side_effects')}
+                    </h3>
+                    <p className="text-sm text-foreground/90">{med.sideEffects}</p>
+                  </div>
+                )}
+
+                {med.interactions && (
+                  <div>
+                    <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-600 mb-2">
+                      <Layers className="w-3.5 h-3.5" /> {t('medications.interactions')}
+                    </h3>
+                    <p className="text-sm text-foreground/90">{med.interactions}</p>
                   </div>
                 )}
 

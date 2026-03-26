@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { conversations, messages } from "@workspace/db";
+import { conversations, messages, sources as sourcesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { classifySafety, buildEscalationMessage, getEmergencyContacts } from "../lib/safety-classifier.js";
@@ -211,19 +211,31 @@ router.post("/conversations/:id/messages", async (req, res) => {
     }
 
     const sourcesMatch = fullResponse.match(/Sources?:\s*([^\n]+)/i);
-    const sources = sourcesMatch
+    const sourceNames = sourcesMatch
       ? sourcesMatch[1].split(",").map((s) => s.trim()).filter(Boolean)
       : ["HSE", "RCPI Clinical Guidelines"];
+
+    const allDbSources = await db.select().from(sourcesTable);
+    const enrichedSources = sourceNames.map((name) => {
+      const found = allDbSources.find(
+        (s) =>
+          s.title.toLowerCase().includes(name.toLowerCase()) ||
+          name.toLowerCase().includes(s.organisation.toLowerCase())
+      );
+      return found
+        ? { name: found.title, url: found.url, organisation: found.organisation }
+        : { name, url: null, organisation: null };
+    });
 
     await db.insert(messages).values({
       conversationId: id,
       role: "assistant",
       content: fullResponse,
-      sourcesJson: JSON.stringify(sources),
+      sourcesJson: JSON.stringify(enrichedSources),
       escalated: false,
     });
 
-    res.write(`data: ${JSON.stringify({ done: true, sources })}\n\n`);
+    res.write(`data: ${JSON.stringify({ done: true, sources: enrichedSources })}\n\n`);
     res.end();
   } catch (err) {
     req.log.error({ err }, "Failed to send message");

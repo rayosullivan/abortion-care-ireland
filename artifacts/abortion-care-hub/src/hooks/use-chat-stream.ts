@@ -9,11 +9,17 @@ export interface EmergencyContact {
   available: string;
 }
 
+export interface ChatSource {
+  name: string;
+  url: string | null;
+  organisation: string | null;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  sources?: string[];
+  sources?: Array<ChatSource | string>;
   escalated?: boolean;
   emergencyContacts?: EmergencyContact[];
 }
@@ -23,7 +29,7 @@ function processSSELine(
   state: {
     fullContent: string;
     isEscalated: boolean;
-    sources: string[];
+    sources: Array<ChatSource | string>;
     emergencyContacts: EmergencyContact[] | undefined;
   }
 ): { done: boolean } {
@@ -87,7 +93,7 @@ export function useChatStream() {
     const streamState = {
       fullContent: "",
       isEscalated: false,
-      sources: [] as string[],
+      sources: [] as Array<ChatSource | string>,
       emergencyContacts: undefined as EmergencyContact[] | undefined,
     };
 
