@@ -6,6 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./chatRequest";
+export * from "./chatRequestHistoryItem";
+export * from "./chatRequestHistoryItemRole";
+export * from "./chatRequestMode";
+export * from "./chatSourceObject";
 export * from "./createOpenaiConversationBody";
 export * from "./createOpenaiConversationBodyMode";
 export * from "./createSourceBody";

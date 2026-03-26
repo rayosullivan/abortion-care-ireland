@@ -222,9 +222,12 @@ router.post("/conversations/:id/messages", async (req, res) => {
           s.title.toLowerCase().includes(name.toLowerCase()) ||
           name.toLowerCase().includes(s.organisation.toLowerCase())
       );
-      return found
-        ? { name: found.title, url: found.url, organisation: found.organisation }
-        : { name, url: null, organisation: null };
+      if (found) {
+        const audienceNote = found.audience === "clinician" ? "Clinical resource" : found.audience === "patient" ? "Patient resource" : "General resource";
+        const excerpt = `${audienceNote}. ${found.category} — published by ${found.organisation}. Last reviewed: ${found.lastReviewed}.`;
+        return { name: found.title, url: found.url, organisation: found.organisation, excerpt };
+      }
+      return { name, url: null, organisation: null, excerpt: null };
     });
 
     await db.insert(messages).values({

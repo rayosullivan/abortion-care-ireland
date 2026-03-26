@@ -414,6 +414,28 @@ components:
         - language
         - createdAt
 
+    ChatSourceObject:
+      type: object
+      description: Enriched source citation with URL and optional excerpt
+      properties:
+        name:
+          type: string
+          description: Source title or display name
+        url:
+          type: string
+          nullable: true
+          description: Direct URL to the source
+        organisation:
+          type: string
+          nullable: true
+          description: Publishing organisation (e.g. HSE, RCPI)
+        excerpt:
+          type: string
+          nullable: true
+          description: Short excerpt or snippet from the source
+      required:
+        - name
+
     OpenaiMessage:
       type: object
       properties:
@@ -428,7 +450,9 @@ components:
         sources:
           type: array
           items:
-            type: string
+            oneOf:
+              - $ref: "#/components/schemas/ChatSourceObject"
+              - type: string
         escalated:
           type: boolean
         createdAt:

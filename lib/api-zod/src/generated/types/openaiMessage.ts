@@ -5,13 +5,14 @@
  * API specification for the Abortion Care Ireland Education Hub
  * OpenAPI spec version: 0.1.0
  */
+import type { ChatSourceObject } from "./chatSourceObject";
 
 export interface OpenaiMessage {
   id: number;
   conversationId: number;
   role: string;
   content: string;
-  sources?: string[];
+  sources?: (ChatSourceObject | string)[];
   escalated: boolean;
   createdAt: Date;
 }

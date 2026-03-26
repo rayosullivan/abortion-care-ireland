@@ -57,7 +57,32 @@ export const GetOpenaiConversationResponse = zod.object({
       conversationId: zod.number(),
       role: zod.string(),
       content: zod.string(),
-      sources: zod.array(zod.string()).optional(),
+      sources: zod
+        .array(
+          zod.union([
+            zod
+              .object({
+                name: zod.string().describe("Source title or display name"),
+                url: zod
+                  .string()
+                  .nullish()
+                  .describe("Direct URL to the source"),
+                organisation: zod
+                  .string()
+                  .nullish()
+                  .describe("Publishing organisation (e.g. HSE, RCPI)"),
+                excerpt: zod
+                  .string()
+                  .nullish()
+                  .describe("Short excerpt or snippet from the source"),
+              })
+              .describe(
+                "Enriched source citation with URL and optional excerpt",
+              ),
+            zod.string(),
+          ]),
+        )
+        .optional(),
       escalated: zod.boolean(),
       createdAt: zod.date(),
     }),
@@ -83,7 +108,27 @@ export const ListOpenaiMessagesResponseItem = zod.object({
   conversationId: zod.number(),
   role: zod.string(),
   content: zod.string(),
-  sources: zod.array(zod.string()).optional(),
+  sources: zod
+    .array(
+      zod.union([
+        zod
+          .object({
+            name: zod.string().describe("Source title or display name"),
+            url: zod.string().nullish().describe("Direct URL to the source"),
+            organisation: zod
+              .string()
+              .nullish()
+              .describe("Publishing organisation (e.g. HSE, RCPI)"),
+            excerpt: zod
+              .string()
+              .nullish()
+              .describe("Short excerpt or snippet from the source"),
+          })
+          .describe("Enriched source citation with URL and optional excerpt"),
+        zod.string(),
+      ]),
+    )
+    .optional(),
   escalated: zod.boolean(),
   createdAt: zod.date(),
 });
@@ -102,6 +147,30 @@ export const SendOpenaiMessageBody = zod.object({
   content: zod.string(),
   mode: zod.enum(["patient", "clinician"]),
   language: zod.string(),
+});
+
+/**
+ * Streams an AI-generated response as Server-Sent Events (SSE). Each event is either a content chunk (`data: {"content": "..."}`) or a done signal (`data: {"done": true}`). If the message triggers a safety escalation, the response may include an `[ESCALATION:...]` marker in the content.
+
+ * @summary Send a message to the abortion care chatbot
+ */
+export const SendChatMessageBody = zod.object({
+  message: zod.string().describe("The user's message to the chatbot"),
+  mode: zod
+    .enum(["patient", "clinician"])
+    .describe("The user mode — affects response style and detail"),
+  language: zod
+    .string()
+    .describe("BCP-47 language code for the response language"),
+  history: zod
+    .array(
+      zod.object({
+        role: zod.enum(["user", "assistant"]),
+        content: zod.string(),
+      }),
+    )
+    .optional()
+    .describe("Previous messages in the conversation (optional)"),
 });
 
 /**

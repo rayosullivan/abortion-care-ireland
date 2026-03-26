@@ -16,7 +16,7 @@ import {
 import ReactMarkdown from "react-markdown";
 import clsx from "clsx";
 import { motion } from "framer-motion";
-import type { EmergencyContact } from "@/hooks/use-chat-stream";
+import type { EmergencyContact, ChatSource } from "@/hooks/use-chat-stream";
 
 const EMERGENCY_NUMBERS = new Set(["112", "999"]);
 
@@ -222,29 +222,36 @@ export default function Chat() {
                     !msg.escalated &&
                     msg.sources &&
                     msg.sources.length > 0 && (
-                      <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap gap-1.5">
+                      <div className="mt-3 pt-3 border-t border-border/50 space-y-1.5">
                         {msg.sources.map((source, i) => {
                           const isObj = typeof source === "object" && source !== null;
-                          const name = isObj ? (source as {name: string}).name : source as string;
-                          const url = isObj ? (source as {url: string | null}).url : null;
-                          return url ? (
-                            <a
-                              key={i}
-                              href={url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={t('chat.view_source')}
-                              className="inline-flex items-center gap-1 text-xs font-medium bg-secondary text-primary px-2 py-0.5 rounded-md border border-primary/20 hover:bg-primary/10 transition-colors"
-                            >
-                              <FileText className="w-3 h-3" /> {name}
-                            </a>
-                          ) : (
-                            <span
-                              key={i}
-                              className="inline-flex items-center gap-1 text-xs font-medium bg-secondary text-secondary-foreground px-2 py-0.5 rounded-md border border-border"
-                            >
-                              <FileText className="w-3 h-3" /> {name}
-                            </span>
+                          const src = isObj ? (source as ChatSource) : null;
+                          const name = src ? src.name : source as string;
+                          const url = src?.url ?? null;
+                          const excerpt = src?.excerpt ?? null;
+                          return (
+                            <div key={i} className="flex flex-col gap-0.5">
+                              {url ? (
+                                <a
+                                  href={url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={t('chat.view_source')}
+                                  className="inline-flex items-center gap-1 text-xs font-medium bg-secondary text-primary px-2 py-0.5 rounded-md border border-primary/20 hover:bg-primary/10 transition-colors self-start"
+                                >
+                                  <FileText className="w-3 h-3" /> {name}
+                                </a>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 text-xs font-medium bg-secondary text-secondary-foreground px-2 py-0.5 rounded-md border border-border self-start">
+                                  <FileText className="w-3 h-3" /> {name}
+                                </span>
+                              )}
+                              {excerpt && (
+                                <p className="text-xs text-muted-foreground pl-2 border-l border-border/50 ml-1">
+                                  {excerpt}
+                                </p>
+                              )}
+                            </div>
                           );
                         })}
                       </div>

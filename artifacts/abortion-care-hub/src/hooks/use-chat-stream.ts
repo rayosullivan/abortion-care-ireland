@@ -13,6 +13,7 @@ export interface ChatSource {
   name: string;
   url: string | null;
   organisation: string | null;
+  excerpt: string | null;
 }
 
 export interface ChatMessage {

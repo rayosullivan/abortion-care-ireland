@@ -25,12 +25,26 @@ export interface OpenaiConversation {
   createdAt: string;
 }
 
+/**
+ * Enriched source citation with URL and optional excerpt
+ */
+export interface ChatSourceObject {
+  /** Source title or display name */
+  name: string;
+  /** Direct URL to the source */
+  url?: string | null;
+  /** Publishing organisation (e.g. HSE, RCPI) */
+  organisation?: string | null;
+  /** Short excerpt or snippet from the source */
+  excerpt?: string | null;
+}
+
 export interface OpenaiMessage {
   id: number;
   conversationId: number;
   role: string;
   content: string;
-  sources?: string[];
+  sources?: (ChatSourceObject | string)[];
   escalated: boolean;
   createdAt: string;
 }
@@ -162,6 +176,41 @@ export interface Source {
   audience: SourceAudience;
   status: SourceStatus;
   lastReviewed: string;
+}
+
+/**
+ * The user mode — affects response style and detail
+ */
+export type ChatRequestMode =
+  (typeof ChatRequestMode)[keyof typeof ChatRequestMode];
+
+export const ChatRequestMode = {
+  patient: "patient",
+  clinician: "clinician",
+} as const;
+
+export type ChatRequestHistoryItemRole =
+  (typeof ChatRequestHistoryItemRole)[keyof typeof ChatRequestHistoryItemRole];
+
+export const ChatRequestHistoryItemRole = {
+  user: "user",
+  assistant: "assistant",
+} as const;
+
+export type ChatRequestHistoryItem = {
+  role: ChatRequestHistoryItemRole;
+  content: string;
+};
+
+export interface ChatRequest {
+  /** The user's message to the chatbot */
+  message: string;
+  /** The user mode — affects response style and detail */
+  mode: ChatRequestMode;
+  /** BCP-47 language code for the response language */
+  language: string;
+  /** Previous messages in the conversation (optional) */
+  history?: ChatRequestHistoryItem[];
 }
 
 export type CreateSourceBodyAudience =
