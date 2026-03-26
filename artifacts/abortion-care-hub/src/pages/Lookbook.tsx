@@ -7,7 +7,7 @@ const HERO = {
   category: "FASHION",
   headline: "The Spring Edit: Everything You Need for a Fresh Season Wardrobe",
   sub: "From soft tailoring to effortless linen, we've rounded up the pieces worth investing in right now.",
-  gradient: "from-rose-300 via-orange-200 to-amber-100",
+  image: "/images/lookbook/hero_spring.jpg",
   date: "March 2026",
 };
 
@@ -16,7 +16,7 @@ const ARTICLES = [
     category: "STYLE",
     title: "Quiet Luxury Is Staying — Here's How to Wear It Now",
     excerpt: "The understated aesthetic isn't going anywhere. These are the wardrobe staples that will see you through every season.",
-    gradient: "from-stone-200 to-stone-400",
+    image: "/images/lookbook/quiet_luxury.jpg",
     date: "26 Mar 2026",
     readTime: "4 min read",
   },
@@ -24,7 +24,7 @@ const ARTICLES = [
     category: "BEAUTY",
     title: "The Morning Skin Routine Dermatologists Actually Follow",
     excerpt: "We asked five dermatologists to share their own morning skincare steps. The answers might surprise you.",
-    gradient: "from-pink-100 to-rose-300",
+    image: "/images/lookbook/skincare_routine.jpg",
     date: "25 Mar 2026",
     readTime: "6 min read",
   },
@@ -32,7 +32,7 @@ const ARTICLES = [
     category: "LIVING",
     title: "Small Space, Big Style: How to Decorate a Studio Flat",
     excerpt: "Interior designers reveal their favourite tricks for making a compact home feel considered and calm.",
-    gradient: "from-teal-100 to-emerald-300",
+    image: "/images/lookbook/studio_flat.jpg",
     date: "24 Mar 2026",
     readTime: "5 min read",
   },
@@ -40,7 +40,7 @@ const ARTICLES = [
     category: "WELLNESS",
     title: "The Evening Habits That Will Actually Change How You Sleep",
     excerpt: "Sleep specialists share the small adjustments that make the biggest difference to rest and recovery.",
-    gradient: "from-violet-100 to-indigo-300",
+    image: "/images/lookbook/sleep_wellness.jpg",
     date: "23 Mar 2026",
     readTime: "7 min read",
   },
@@ -48,7 +48,7 @@ const ARTICLES = [
     category: "TRAVEL",
     title: "Europe's Most Beautiful Villages to Visit This Spring",
     excerpt: "Skip the crowds and discover these stunning off-the-beaten-track destinations while the weather is perfect.",
-    gradient: "from-sky-100 to-blue-300",
+    image: "/images/lookbook/europe_village.jpg",
     date: "22 Mar 2026",
     readTime: "8 min read",
   },
@@ -56,7 +56,7 @@ const ARTICLES = [
     category: "FASHION",
     title: "The Best New Season Bags Worth Every Penny",
     excerpt: "Structured, slouchy, or micro — these are the bags the fashion crowd are already carrying this season.",
-    gradient: "from-amber-100 to-orange-300",
+    image: "/images/lookbook/fashion_bags.jpg",
     date: "21 Mar 2026",
     readTime: "3 min read",
   },
@@ -148,11 +148,17 @@ export default function Lookbook() {
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
         <div className="grid lg:grid-cols-3 gap-8 mb-16">
           <div className="lg:col-span-2">
-            <div className={`relative h-72 sm:h-96 rounded-2xl overflow-hidden bg-gradient-to-br ${HERO.gradient} mb-5`}>
+            <div className="relative h-72 sm:h-96 rounded-2xl overflow-hidden mb-5">
+              <img
+                src={HERO.image}
+                alt={HERO.headline}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
               <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase text-rose-700 mb-2">{HERO.category}</span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 leading-tight mb-2">{HERO.headline}</h2>
-                <p className="text-sm text-stone-700 font-sans hidden sm:block">{HERO.sub}</p>
+                <span className="font-sans text-xs font-bold tracking-widest uppercase text-rose-300 mb-2">{HERO.category}</span>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-2">{HERO.headline}</h2>
+                <p className="text-sm text-stone-200 font-sans hidden sm:block">{HERO.sub}</p>
               </div>
             </div>
             <p className="text-stone-600 font-sans text-sm leading-relaxed sm:hidden">{HERO.sub}</p>
@@ -203,8 +209,12 @@ export default function Lookbook() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
           {ARTICLES.map((article, i) => (
             <article key={i} className="group cursor-pointer">
-              <div className={`h-44 rounded-xl bg-gradient-to-br ${article.gradient} mb-3 overflow-hidden`}>
-                <div className="w-full h-full group-hover:scale-105 transition-transform duration-500 bg-gradient-to-br opacity-80" />
+              <div className="h-44 rounded-xl mb-3 overflow-hidden relative">
+                <img
+                  src={article.image}
+                  alt={article.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
               </div>
               <div>
                 <span className="font-sans text-[10px] font-bold tracking-widest uppercase text-rose-600">
