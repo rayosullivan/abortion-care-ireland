@@ -31,6 +31,7 @@ const resources = {
       "nav.medications": "Medications",
       "nav.faqs": "FAQs",
       "nav.assessment": "Patient Assessment",
+      "nav.notification": "Minister Notification",
 
       "mode.patient": "Patient",
       "mode.clinician": "Clinician",
@@ -276,6 +277,7 @@ const resources = {
       "nav.medications": "Cógais",
       "nav.faqs": "Ceisteanna Coitianta",
       "nav.assessment": "Measúnú Othar",
+      "nav.notification": "Fógra don Aire",
 
       "mode.patient": "Othar",
       "mode.clinician": "Cliniceoir",
@@ -521,6 +523,7 @@ const resources = {
       "nav.medications": "Leki",
       "nav.faqs": "FAQ",
       "nav.assessment": "Ocena Pacjenta",
+      "nav.notification": "Powiadomienie Ministra",
 
       "mode.patient": "Pacjent",
       "mode.clinician": "Klinicysta",
@@ -766,6 +769,7 @@ const resources = {
       "nav.medications": "Medicamente",
       "nav.faqs": "Întrebări Frecvente",
       "nav.assessment": "Evaluarea Pacientului",
+      "nav.notification": "Notificare Minister",
 
       "mode.patient": "Pacient",
       "mode.clinician": "Clinician",
@@ -1011,6 +1015,7 @@ const resources = {
       "nav.medications": "Medicamentos",
       "nav.faqs": "Perguntas Frequentes",
       "nav.assessment": "Avaliação do Paciente",
+      "nav.notification": "Notificação ao Ministro",
 
       "mode.patient": "Paciente",
       "mode.clinician": "Clínico",
@@ -1256,6 +1261,7 @@ const resources = {
       "nav.medications": "Ліки",
       "nav.faqs": "Часті Питання",
       "nav.assessment": "Оцінка Пацієнта",
+      "nav.notification": "Повідомлення Міністру",
 
       "mode.patient": "Пацієнт",
       "mode.clinician": "Лікар",

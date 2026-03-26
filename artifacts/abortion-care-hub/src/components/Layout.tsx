@@ -16,7 +16,8 @@ import {
   Stethoscope,
   User,
   BookOpenCheck,
-  ClipboardList
+  ClipboardList,
+  FileText
 } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -94,18 +95,32 @@ export function Layout({ children }: { children: ReactNode }) {
                 </Link>
               ))}
               {mode === 'clinician' && (
-                <Link
-                  href="/assessment"
-                  className={clsx(
-                    "px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 border",
-                    location === '/assessment'
-                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 border-primary"
-                      : "text-primary border-primary/30 hover:bg-primary/10 hover:border-primary/60"
-                  )}
-                >
-                  <ClipboardList className="w-4 h-4" />
-                  {t('nav.assessment')}
-                </Link>
+                <>
+                  <Link
+                    href="/assessment"
+                    className={clsx(
+                      "px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 border",
+                      location === '/assessment'
+                        ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 border-primary"
+                        : "text-primary border-primary/30 hover:bg-primary/10 hover:border-primary/60"
+                    )}
+                  >
+                    <ClipboardList className="w-4 h-4" />
+                    {t('nav.assessment')}
+                  </Link>
+                  <Link
+                    href="/notification"
+                    className={clsx(
+                      "px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 border",
+                      location === '/notification'
+                        ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 border-primary"
+                        : "text-primary border-primary/30 hover:bg-primary/10 hover:border-primary/60"
+                    )}
+                  >
+                    <FileText className="w-4 h-4" />
+                    {t('nav.notification')}
+                  </Link>
+                </>
               )}
             </nav>
 
@@ -249,19 +264,34 @@ export function Layout({ children }: { children: ReactNode }) {
                   </Link>
                 ))}
                 {mode === 'clinician' && (
-                  <Link
-                    href="/assessment"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={clsx(
-                      "block px-4 py-3 rounded-xl text-base font-medium flex items-center gap-3 transition-colors border",
-                      location === '/assessment'
-                        ? "bg-primary/10 text-primary border-primary/30"
-                        : "text-primary border-primary/20 hover:bg-primary/10"
-                    )}
-                  >
-                    <ClipboardList className="w-4 h-4" />
-                    {t('nav.assessment')}
-                  </Link>
+                  <>
+                    <Link
+                      href="/assessment"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={clsx(
+                        "block px-4 py-3 rounded-xl text-base font-medium flex items-center gap-3 transition-colors border",
+                        location === '/assessment'
+                          ? "bg-primary/10 text-primary border-primary/30"
+                          : "text-primary border-primary/20 hover:bg-primary/10"
+                      )}
+                    >
+                      <ClipboardList className="w-4 h-4" />
+                      {t('nav.assessment')}
+                    </Link>
+                    <Link
+                      href="/notification"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={clsx(
+                        "block px-4 py-3 rounded-xl text-base font-medium flex items-center gap-3 transition-colors border",
+                        location === '/notification'
+                          ? "bg-primary/10 text-primary border-primary/30"
+                          : "text-primary border-primary/20 hover:bg-primary/10"
+                      )}
+                    >
+                      <FileText className="w-4 h-4" />
+                      {t('nav.notification')}
+                    </Link>
+                  </>
                 )}
               </div>
             </motion.div>

@@ -15,6 +15,7 @@ import Medications from "@/pages/Medications";
 import Faqs from "@/pages/Faqs";
 import Admin from "@/pages/Admin";
 import PatientAssessment from "@/pages/PatientAssessment";
+import MinisterNotification from "@/pages/MinisterNotification";
 
 import "@/i18n/config"; // Initialize i18n
 
@@ -34,6 +35,7 @@ function Router() {
         <Route path="/faqs" component={Faqs} />
         <Route path="/admin" component={Admin} />
         <Route path="/assessment" component={PatientAssessment} />
+        <Route path="/notification" component={MinisterNotification} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
