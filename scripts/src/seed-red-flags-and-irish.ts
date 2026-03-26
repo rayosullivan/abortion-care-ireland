@@ -305,7 +305,14 @@ async function run() {
   process.exit(0);
 }
 
-run().catch((err) => {
-  console.error("Seed error:", err);
-  process.exit(1);
-});
+// Only auto-run when executed directly, not when imported by another seed script
+const isDirectRun = process.argv[1] &&
+  (process.argv[1].endsWith("seed-red-flags-and-irish.ts") ||
+   process.argv[1].endsWith("seed-red-flags-and-irish.js"));
+
+if (isDirectRun) {
+  run().catch((err) => {
+    console.error("Seed error:", err);
+    process.exit(1);
+  });
+}
