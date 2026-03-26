@@ -183,3 +183,19 @@ Run codegen: `pnpm --filter @workspace/api-spec run codegen`
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts. Seed script: `pnpm --filter @workspace/scripts run seed-abortion-care`
+
+## Database Seeding
+
+The database is seeded with Irish-source-grounded content. Seeding runs **automatically on API server startup** if the database is empty (bootstrap check in `artifacts/api-server/src/lib/bootstrap.ts`).
+
+To seed manually run: `pnpm run db:seed` from the workspace root (or `pnpm --filter @workspace/scripts run seed`).
+
+Seed data in `scripts/src/seed-abortion-care.ts` (which calls helpers from `seed-multilingual.ts` and `seed-red-flags-and-irish.ts`):
+- **17 sources** – HSE pages, RCPI guidelines, Irish Statute Book, Ipas, MSI Reproductive Choices
+- **30+ FAQs** – patient & clinician questions in English + Irish (`ga`)
+- **12 topics** – legal framework, medical abortion, surgical procedures, access, support, all in English + Irish
+- **2 medications** – Mifepristone and Misoprostol with full clinical details, contraindications, dosing
+- **15 red-flag pathways** – 6 emergency, 5 gp_urgent, 4 gp_routine; keyed to frontend canonical symptom IDs
+
+Seed runner main file: `scripts/src/seed-abortion-care.ts`
+- Imports and calls: `seedSources()`, `seedFaqs()`, `seedTopics()`, `seedMedications()`, `seedRedFlags()`, `seedIrishFaqs()`, `seedIrishTopics()`
