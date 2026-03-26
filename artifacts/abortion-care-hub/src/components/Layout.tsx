@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/store/app-store";
 import { UrgentHelpModal } from "./UrgentHelpModal";
 import { QuickExit } from "./QuickExit";
+import logoSrc from "@assets/START-Logo-1_1774516130778.png";
 import { 
-  HeartPulse, 
   MessageCircle, 
   BookOpen, 
   ShieldAlert, 
@@ -73,9 +73,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="bg-primary/10 p-2 rounded-xl text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
-                <HeartPulse className="w-6 h-6" />
-              </div>
+              <img src={logoSrc} alt="Care Hub logo" className="w-10 h-10 object-contain" />
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-display font-bold text-lg leading-none text-foreground">{t('brand.name')}</span>
@@ -314,7 +312,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <footer className="bg-muted py-12 border-t border-border mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-muted-foreground">
-          <HeartPulse className="w-8 h-8 mx-auto mb-4 text-muted-foreground/50" />
+          <img src={logoSrc} alt="Care Hub logo" className="w-12 h-12 mx-auto mb-4 object-contain opacity-60" />
           <p className="mb-4 font-medium text-foreground">{t('brand.full_name')}</p>
           <p className="text-sm max-w-2xl mx-auto">
             {t('footer.disclaimer')}
