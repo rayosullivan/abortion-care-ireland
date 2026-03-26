@@ -69,7 +69,10 @@ export function Layout({ children }: { children: ReactNode }) {
                 <HeartPulse className="w-6 h-6" />
               </div>
               <div>
-                <span className="font-display font-bold text-lg leading-none block text-foreground">{t('brand.name')}</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-display font-bold text-lg leading-none text-foreground">{t('brand.name')}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded-md">Prototype</span>
+                </div>
                 <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{t('brand.tagline')}</span>
               </div>
             </Link>
