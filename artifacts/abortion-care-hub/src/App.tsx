@@ -16,6 +16,7 @@ import Faqs from "@/pages/Faqs";
 import Admin from "@/pages/Admin";
 import PatientAssessment from "@/pages/PatientAssessment";
 import MinisterNotification from "@/pages/MinisterNotification";
+import Lookbook from "@/pages/Lookbook";
 
 import "@/i18n/config"; // Initialize i18n
 
@@ -23,22 +24,29 @@ const queryClient = new QueryClient();
 
 function Router() {
   return (
-    <Layout>
-      <Switch>
-        <Route path="/" component={Landing} />
-        <Route path="/chat" component={Chat} />
-        <Route path="/topics" component={Topics} />
-        <Route path="/topics/:slug" component={TopicDetail} />
-        <Route path="/redflags" component={RedFlags} />
-        <Route path="/legislation" component={Legislation} />
-        <Route path="/medications" component={Medications} />
-        <Route path="/faqs" component={Faqs} />
-        <Route path="/admin" component={Admin} />
-        <Route path="/assessment" component={PatientAssessment} />
-        <Route path="/notification" component={MinisterNotification} />
-        <Route component={NotFound} />
-      </Switch>
-    </Layout>
+    <Switch>
+      {/* Lookbook is rendered completely outside the app Layout — it is a decoy fashion page */}
+      <Route path="/lookbook" component={Lookbook} />
+
+      <Route>
+        <Layout>
+          <Switch>
+            <Route path="/" component={Landing} />
+            <Route path="/chat" component={Chat} />
+            <Route path="/topics" component={Topics} />
+            <Route path="/topics/:slug" component={TopicDetail} />
+            <Route path="/redflags" component={RedFlags} />
+            <Route path="/legislation" component={Legislation} />
+            <Route path="/medications" component={Medications} />
+            <Route path="/faqs" component={Faqs} />
+            <Route path="/admin" component={Admin} />
+            <Route path="/assessment" component={PatientAssessment} />
+            <Route path="/notification" component={MinisterNotification} />
+            <Route component={NotFound} />
+          </Switch>
+        </Layout>
+      </Route>
+    </Switch>
   );
 }
 
