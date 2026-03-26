@@ -7,10 +7,12 @@
     "hello": "tsx ./src/hello.ts",
     "seed": "tsx ./src/seed-abortion-care.ts",
     "seed-abortion-care": "tsx ./src/seed-abortion-care.ts",
+    "extract-chat": "tsx ./src/extract-chat-knowledge.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@workspace/db": "workspace:*"
+    "@workspace/db": "workspace:*",
+    "@workspace/integrations-openai-ai-server": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",
