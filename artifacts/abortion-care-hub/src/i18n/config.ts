@@ -30,6 +30,7 @@ const resources = {
       "nav.legislation": "Legislation",
       "nav.medications": "Medications",
       "nav.faqs": "FAQs",
+      "nav.assessment": "Patient Assessment",
 
       "mode.patient": "Patient",
       "mode.clinician": "Clinician",
@@ -274,6 +275,7 @@ const resources = {
       "nav.legislation": "Reachtaíocht",
       "nav.medications": "Cógais",
       "nav.faqs": "Ceisteanna Coitianta",
+      "nav.assessment": "Measúnú Othar",
 
       "mode.patient": "Othar",
       "mode.clinician": "Cliniceoir",
@@ -518,6 +520,7 @@ const resources = {
       "nav.legislation": "Prawo",
       "nav.medications": "Leki",
       "nav.faqs": "FAQ",
+      "nav.assessment": "Ocena Pacjenta",
 
       "mode.patient": "Pacjent",
       "mode.clinician": "Klinicysta",
@@ -762,6 +765,7 @@ const resources = {
       "nav.legislation": "Legislație",
       "nav.medications": "Medicamente",
       "nav.faqs": "Întrebări Frecvente",
+      "nav.assessment": "Evaluarea Pacientului",
 
       "mode.patient": "Pacient",
       "mode.clinician": "Clinician",
@@ -1006,6 +1010,7 @@ const resources = {
       "nav.legislation": "Legislação",
       "nav.medications": "Medicamentos",
       "nav.faqs": "Perguntas Frequentes",
+      "nav.assessment": "Avaliação do Paciente",
 
       "mode.patient": "Paciente",
       "mode.clinician": "Clínico",
@@ -1250,6 +1255,7 @@ const resources = {
       "nav.legislation": "Законодавство",
       "nav.medications": "Ліки",
       "nav.faqs": "Часті Питання",
+      "nav.assessment": "Оцінка Пацієнта",
 
       "mode.patient": "Пацієнт",
       "mode.clinician": "Лікар",
