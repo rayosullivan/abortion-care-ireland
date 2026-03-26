@@ -1,5 +1,5 @@
 import { db } from "@workspace/db";
-import { faqs } from "@workspace/db";
+import { faqs, medications } from "@workspace/db";
 import { count } from "drizzle-orm";
 import { execSync } from "child_process";
 import { logger } from "./logger.js";
@@ -7,8 +7,9 @@ import { logger } from "./logger.js";
 export async function bootstrapDatabase(): Promise<void> {
   try {
     const [faqCount] = await db.select({ n: count() }).from(faqs);
-    if ((faqCount?.n ?? 0) > 0) {
-      logger.info({ faqs: faqCount?.n }, "Database already seeded, skipping auto-seed");
+    const [medCount] = await db.select({ n: count() }).from(medications);
+    if ((faqCount?.n ?? 0) > 0 && (medCount?.n ?? 0) > 0) {
+      logger.info({ faqs: faqCount?.n, medications: medCount?.n }, "Database already seeded, skipping auto-seed");
       return;
     }
 
