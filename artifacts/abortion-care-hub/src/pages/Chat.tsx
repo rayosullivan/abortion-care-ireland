@@ -20,9 +20,13 @@ import type { EmergencyContact, ChatSource } from "@/hooks/use-chat-stream";
 
 const EMERGENCY_NUMBERS = new Set(["112", "999"]);
 
+function normalizeNumbers(raw: string): string[] {
+  return raw.split(/[\s/,|]+/).map((p) => p.replace(/\D/g, "")).filter(Boolean);
+}
+
 function hasEmergencyContact(contacts: EmergencyContact[]): boolean {
   return contacts.some((c) =>
-    EMERGENCY_NUMBERS.has(c.number.replace(/\s/g, ""))
+    normalizeNumbers(c.number).some((n) => EMERGENCY_NUMBERS.has(n))
   );
 }
 
