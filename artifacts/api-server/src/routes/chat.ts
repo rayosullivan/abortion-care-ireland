@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
-import { classifySafety, buildEscalationMessage } from "../lib/safety-classifier.js";
+import { classifySafety, buildEscalationMessage, getEmergencyContacts } from "../lib/safety-classifier.js";
 import { buildSystemPrompt } from "../lib/system-prompts.js";
 
 const router: IRouter = Router();
@@ -21,11 +21,19 @@ router.post("/chat", async (req, res) => {
   const safetyResult = classifySafety(message);
   if (safetyResult.triggered && safetyResult.category) {
     const escalationMsg = buildEscalationMessage(safetyResult.category, language);
+    const emergencyContacts = getEmergencyContacts(language);
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
     res.flushHeaders();
-    res.write(`data: ${JSON.stringify({ content: escalationMsg })}\n\n`);
+    res.write(
+      `data: ${JSON.stringify({
+        content: escalationMsg,
+        escalated: true,
+        category: safetyResult.category,
+        emergencyContacts,
+      })}\n\n`
+    );
     res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
     res.end();
     return;

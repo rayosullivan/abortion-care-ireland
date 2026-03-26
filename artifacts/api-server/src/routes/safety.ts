@@ -86,7 +86,12 @@ const DISCLAIMER: Record<string, string> = {
   uk: "Це лише загальні освітні рекомендації. Це не медичний діагноз. Завжди звертайтесь за професійною медичною порадою, якщо вас щось турбує.",
 };
 
-function assessRedFlags(symptoms: string[], pathways: CachedPathway[]): {
+function assessRedFlags(
+  symptoms: string[],
+  pathways: CachedPathway[],
+  procedureType: string,
+  daysSinceProcedure: number | undefined
+): {
   level: RedFlagLevel;
   matchedPathways: string[];
 } {
@@ -103,25 +108,45 @@ function assessRedFlags(symptoms: string[], pathways: CachedPathway[]): {
     return { level: "expected", matchedPathways: [] };
   }
 
-  const levels: RedFlagLevel[] = ["seek_urgent_care", "contact_clinician", "expected"];
-  for (const level of levels) {
-    if (matched.some((p) => p.level === level)) {
-      return {
-        level,
-        matchedPathways: matched.filter((p) => p.level === level).map((p) => p.name),
-      };
+  let maxLevel = matched.reduce<RedFlagLevel>(
+    (best, p) => {
+      const order: RedFlagLevel[] = ["seek_urgent_care", "contact_clinician", "expected"];
+      return order.indexOf(p.level) < order.indexOf(best) ? p.level : best;
+    },
+    "expected"
+  );
+
+  if (
+    maxLevel === "contact_clinician" &&
+    daysSinceProcedure !== undefined &&
+    daysSinceProcedure <= 1
+  ) {
+    maxLevel = "seek_urgent_care";
+  }
+
+  if (procedureType === "surgical" && maxLevel === "contact_clinician") {
+    const highRiskSurgical = new Set([
+      "still_positive",
+      "foul_discharge",
+      "heavy_bleeding_moderate",
+    ]);
+    if (symptoms.some((s) => highRiskSurgical.has(s))) {
+      maxLevel = "seek_urgent_care";
     }
   }
 
-  return { level: "expected", matchedPathways: [] };
+  return {
+    level: maxLevel,
+    matchedPathways: matched.filter((p) => p.level === maxLevel).map((p) => p.name),
+  };
 }
 
 router.post("/redflags/check", async (req, res) => {
   try {
-    const { symptoms = [], procedureType: _procedureType = "unknown", lang = "en" } = req.body as RedFlagBody;
+    const { symptoms = [], procedureType = "unknown", daysSinceProcedure, lang = "en" } = req.body as RedFlagBody;
 
     const pathways = await getPathways();
-    const { level, matchedPathways } = assessRedFlags(symptoms, pathways);
+    const { level, matchedPathways } = assessRedFlags(symptoms, pathways, procedureType, daysSinceProcedure);
 
     const message = MESSAGES[level][lang] ?? MESSAGES[level]["en"];
     const disclaimer = DISCLAIMER[lang] ?? DISCLAIMER["en"];
