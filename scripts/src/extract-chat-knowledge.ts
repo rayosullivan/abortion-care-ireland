@@ -8,8 +8,8 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const CHAT_FILE = path.join(__dirname, "../../attached_assets/_chat_1774543877378.txt");
-const CHUNK_SIZE = 400;
-const BATCH_PAUSE_MS = 800;
+const CHUNK_SIZE = 800;
+const CONCURRENCY = 5;
 
 interface ExtractedQA {
   question: string;
@@ -67,76 +67,91 @@ function deduplicateQAs(items: ExtractedQA[]): ExtractedQA[] {
   });
 }
 
-async function extractFromChunk(chunk: string): Promise<ExtractedQA[]> {
+async function extractFromChunk(chunk: string, idx: number, total: number): Promise<ExtractedQA[]> {
+  const response = await openai.chat.completions.create({
+    model: "gpt-5-mini",
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: `Extract clinical Q&As from this WhatsApp conversation chunk:\n\n${chunk}`,
+      },
+    ],
+    response_format: { type: "json_object" },
+  });
+
+  const text = response.choices[0]?.message?.content ?? '{"items":[]}';
+  let parsed: unknown;
   try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-5-mini",
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: `Extract clinical Q&As from this WhatsApp conversation chunk:\n\n${chunk}`,
-        },
-      ],
-      response_format: { type: "json_object" },
-    });
-
-    const text = response.choices[0]?.message?.content ?? '{"items":[]}';
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      return [];
-    }
-
-    if (
-      parsed &&
-      typeof parsed === "object" &&
-      "items" in parsed &&
-      Array.isArray((parsed as Record<string, unknown>).items)
-    ) {
-      return (parsed as { items: ExtractedQA[] }).items;
-    }
-    if (Array.isArray(parsed)) {
-      return parsed as ExtractedQA[];
-    }
-    const firstArray = Object.values(parsed as object).find(Array.isArray);
-    return (firstArray as ExtractedQA[]) ?? [];
-  } catch (err) {
-    console.error("  GPT error on chunk:", (err as Error).message);
+    parsed = JSON.parse(text);
+  } catch {
     return [];
   }
+
+  if (
+    parsed &&
+    typeof parsed === "object" &&
+    "items" in parsed &&
+    Array.isArray((parsed as Record<string, unknown>).items)
+  ) {
+    const results = (parsed as { items: ExtractedQA[] }).items;
+    if (results.length > 0) {
+      console.log(`  Chunk ${idx}/${total}: ${results.length} Q&As extracted`);
+    }
+    return results;
+  }
+  if (Array.isArray(parsed)) {
+    return parsed as ExtractedQA[];
+  }
+  return [];
+}
+
+async function processInBatches<T>(
+  items: T[],
+  batchSize: number,
+  fn: (item: T, idx: number, total: number) => Promise<ExtractedQA[]>
+): Promise<ExtractedQA[]> {
+  const results: ExtractedQA[] = [];
+  const total = items.length;
+
+  for (let i = 0; i < items.length; i += batchSize) {
+    const batch = items.slice(i, i + batchSize);
+    const batchResults = await Promise.allSettled(
+      batch.map((item, j) => fn(item, i + j + 1, total))
+    );
+    for (const r of batchResults) {
+      if (r.status === "fulfilled") {
+        results.push(...r.value);
+      } else {
+        console.error("  Chunk error:", r.reason?.message ?? r.reason);
+      }
+    }
+    console.log(`  Progress: ${Math.min(i + batchSize, total)}/${total} chunks processed, ${results.length} Q&As so far`);
+  }
+  return results;
 }
 
 async function run() {
+  const startChunk = parseInt(process.env.START_CHUNK ?? "0", 10) || 0;
+  const maxChunks = parseInt(process.env.MAX_CHUNKS ?? "0", 10) || 0;
+
   console.log("Reading WhatsApp chat file...");
-  const chunks = readChunks(CHAT_FILE, CHUNK_SIZE);
-  console.log(`  ${chunks.length} chunks to process (${CHUNK_SIZE} lines each)`);
+  const allChunks = readChunks(CHAT_FILE, CHUNK_SIZE);
+  const chunks = maxChunks > 0
+    ? allChunks.slice(startChunk, startChunk + maxChunks)
+    : allChunks.slice(startChunk);
 
-  const allQAs: ExtractedQA[] = [];
-  let chunkIndex = 0;
+  console.log(`  ${allChunks.length} total chunks, processing ${chunks.length} (from chunk ${startChunk})`);
+  console.log(`  Running with concurrency of ${CONCURRENCY}\n`);
 
-  for (const chunk of chunks) {
-    chunkIndex++;
-    process.stdout.write(`  Processing chunk ${chunkIndex}/${chunks.length}...`);
-    const extracted = await extractFromChunk(chunk);
-    if (extracted.length > 0) {
-      process.stdout.write(` found ${extracted.length} Q&As\n`);
-      allQAs.push(...extracted);
-    } else {
-      process.stdout.write(` nothing clinical\n`);
-    }
-    if (chunkIndex < chunks.length) {
-      await new Promise((r) => setTimeout(r, BATCH_PAUSE_MS));
-    }
-  }
-
+  const allQAs = await processInBatches(chunks, CONCURRENCY, extractFromChunk);
   const unique = deduplicateQAs(allQAs);
-  console.log(`\nExtracted ${allQAs.length} Q&As, ${unique.length} unique after deduplication`);
+
+  console.log(`\nExtracted ${allQAs.length} Q&As total, ${unique.length} unique after deduplication`);
 
   if (unique.length === 0) {
     console.log("No Q&As to seed. Exiting.");
-    return;
+    process.exit(0);
   }
 
   console.log("Seeding into database...");
@@ -155,7 +170,7 @@ async function run() {
     seeded++;
   }
 
-  console.log(`\nSeeded ${seeded} clinical Q&As from WhatsApp chat knowledge base.`);
+  console.log(`\nDone: seeded ${seeded} clinical Q&As from WhatsApp chat knowledge base.`);
   process.exit(0);
 }
 
