@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/store/app-store";
 import { ArrowRight, User, Stethoscope, ShieldAlert, HeartPulse, FileText, Scale, Pill, Search, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
+import { PregnancyCalculator } from "@/components/PregnancyCalculator";
 
 export default function Landing() {
   const { t } = useTranslation();
@@ -120,6 +121,25 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/* Pregnancy Calculator */}
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.45 }}
+        className="py-12 bg-secondary/20 border-b border-border"
+        aria-label="Pregnancy timeline calculator"
+      >
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-6">
+            <h2 className="text-xl font-bold text-foreground mb-2">Check your options quickly</h2>
+            <p className="text-sm text-muted-foreground max-w-lg mx-auto">
+              Enter the first day of your last period to see where you are in the termination timeline and what steps are available.
+            </p>
+          </div>
+          <PregnancyCalculator />
+        </div>
+      </motion.section>
 
       <motion.section
         initial={{ opacity: 0, y: 16 }}
