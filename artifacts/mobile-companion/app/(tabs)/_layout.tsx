@@ -5,6 +5,7 @@ import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
 import { SymbolView } from "expo-symbols";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { Accelerometer } from "expo-sensors";
 import React from "react";
 import {
   Platform,
@@ -17,10 +18,55 @@ import {
 
 import { useColors } from "@/hooks/useColors";
 
+function quickExit() {
+  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+  Linking.openURL("https://weather.com");
+}
+
+const SHAKE_THRESHOLD = 1.8;
+const SHAKE_WINDOW_MS = 500;
+const SHAKE_COUNT = 3;
+const SHAKE_COOLDOWN_MS = 1500;
+
+function useShakeToExit() {
+  React.useEffect(() => {
+    if (Platform.OS === "web") {
+      return;
+    }
+
+    let shakeTimestamps: number[] = [];
+    let lastExit = 0;
+
+    Accelerometer.setUpdateInterval(100);
+    const subscription = Accelerometer.addListener(({ x, y, z }) => {
+      const magnitude = Math.sqrt(x * x + y * y + z * z);
+      if (magnitude < SHAKE_THRESHOLD) {
+        return;
+      }
+
+      const now = Date.now();
+      shakeTimestamps = shakeTimestamps.filter(
+        (t) => now - t < SHAKE_WINDOW_MS,
+      );
+      shakeTimestamps.push(now);
+
+      if (
+        shakeTimestamps.length >= SHAKE_COUNT &&
+        now - lastExit > SHAKE_COOLDOWN_MS
+      ) {
+        lastExit = now;
+        shakeTimestamps = [];
+        quickExit();
+      }
+    });
+
+    return () => subscription.remove();
+  }, []);
+}
+
 function QuickExitButton({ tint }: { tint: string }) {
   const handleExit = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    Linking.openURL("https://weather.com");
+    quickExit();
   };
 
   return (
@@ -168,6 +214,8 @@ function ClassicTabLayout() {
 }
 
 export default function TabLayout() {
+  useShakeToExit();
+
   if (isLiquidGlassAvailable()) {
     return <NativeTabLayout />;
   }
