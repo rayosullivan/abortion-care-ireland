@@ -6,26 +6,42 @@ import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
 import { logAuditEvent } from "./lib/audit-log.js";
 
-const ALLOWED_ORIGINS = buildAllowedOrigins();
-
-function buildAllowedOrigins(): (string | RegExp)[] {
-  const origins: (string | RegExp)[] = [
-    /^https?:\/\/localhost(:\d+)?$/,
-    /^https?:\/\/127\.0\.0\.1(:\d+)?$/,
-    /\.replit\.dev$/,
-    /\.repl\.co$/,
-    /\.replit\.app$/,
+function buildAllowedOrigins(): string[] {
+  const origins: string[] = [
+    "http://localhost",
+    "http://127.0.0.1",
   ];
+
+  const devDomain = process.env["REPLIT_DEV_DOMAIN"];
+  if (devDomain) {
+    origins.push(`https://${devDomain}`);
+  }
+
+  const prodDomain = process.env["REPLIT_DOMAINS"];
+  if (prodDomain) {
+    for (const d of prodDomain.split(",")) {
+      const trimmed = d.trim();
+      if (trimmed) origins.push(`https://${trimmed}`);
+    }
+  }
+
   const extra = process.env["ALLOWED_ORIGIN"];
   if (extra) origins.push(extra);
+
   return origins;
 }
 
+const ALLOWED_ORIGINS = buildAllowedOrigins();
+
 function isAllowed(origin: string | undefined): boolean {
   if (!origin) return true;
-  return ALLOWED_ORIGINS.some((pattern) =>
-    pattern instanceof RegExp ? pattern.test(origin) : pattern === origin
-  );
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  try {
+    const url = new URL(origin);
+    if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return true;
+  } catch {
+  }
+  return false;
 }
 
 const app: Express = express();
@@ -56,7 +72,7 @@ app.use(
       if (isAllowed(origin)) {
         callback(null, true);
       } else {
-        callback(new Error(`Origin ${origin} not allowed`));
+        callback(new Error(`Origin ${origin} not allowed by CORS policy`));
       }
     },
     credentials: true,

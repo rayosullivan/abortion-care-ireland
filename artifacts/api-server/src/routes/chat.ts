@@ -94,11 +94,9 @@ router.post("/chat", chatLimiter, async (req, res) => {
   conversationHistory.push({ role: "user", content: message });
 
   try {
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders();
-
+    // Buffer the full LLM response before sending anything to the client.
+    // This lets the output guard inspect the complete text and replace it
+    // entirely if unsafe content is found — no partial model tokens escape.
     const stream = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "system", content: systemPrompt }, ...conversationHistory],
@@ -107,22 +105,36 @@ router.post("/chat", chatLimiter, async (req, res) => {
     });
 
     let fullResponse = "";
-
     for await (const chunk of stream) {
       const content = chunk.choices[0]?.delta?.content;
       if (content) {
         fullResponse += content;
-        res.write(`data: ${JSON.stringify({ content })}\n\n`);
       }
     }
 
     const guardResult = guardOutput(fullResponse);
+    let finalContent: string;
+
     if (!guardResult.safe) {
       logAuditEvent("output_guard_triggered", "/api/chat", ip);
-      res.write(`data: ${JSON.stringify({ content: "\n\n---\n\n" + OUTPUT_GUARD_FALLBACK, outputGuarded: true })}\n\n`);
+      finalContent = OUTPUT_GUARD_FALLBACK;
+    } else {
+      finalContent = fullResponse;
     }
 
-    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    // Now stream the (guard-approved) content to the client.
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders();
+
+    // Emit in ~200-char chunks to preserve the streaming UX.
+    const CHUNK_SIZE = 200;
+    for (let i = 0; i < finalContent.length; i += CHUNK_SIZE) {
+      res.write(`data: ${JSON.stringify({ content: finalContent.slice(i, i + CHUNK_SIZE) })}\n\n`);
+    }
+
+    res.write(`data: ${JSON.stringify({ done: true, outputGuarded: !guardResult.safe })}\n\n`);
     res.end();
   } catch (err) {
     req.log.error({ err }, "POST /api/chat stream error");
