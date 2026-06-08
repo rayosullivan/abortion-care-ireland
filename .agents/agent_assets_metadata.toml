@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "nU0dKr43F4HlzAt1DyetE"
+uri = "file://artifacts/mobile-companion/assets/images/icon.png"
+type = "image"
+title = "generated_image"
