@@ -1,12 +1,33 @@
 import { Router, type IRouter } from "express";
+import rateLimit from "express-rate-limit";
 import { db } from "@workspace/db";
 import { conversations, messages, sources as sourcesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { classifySafety, buildEscalationMessage, getEmergencyContacts } from "../lib/safety-classifier.js";
 import { buildSystemPrompt } from "../lib/system-prompts.js";
+import { detectJailbreak, JAILBREAK_RESPONSE } from "../lib/jailbreak-detector.js";
+import { guardOutput, OUTPUT_GUARD_FALLBACK } from "../lib/output-guard.js";
+import { logAuditEvent } from "../lib/audit-log.js";
 
 const router: IRouter = Router();
+
+const MAX_INPUT_CHARS = 2000;
+
+const chatLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler(req, res) {
+    const ip = req.ip ?? req.socket?.remoteAddress ?? "unknown";
+    logAuditEvent("rate_limit_exceeded", req.path, ip);
+    res.status(429).json({
+      error:
+        "You have sent too many messages. Please wait a minute before trying again. If you need immediate help, call My Options on 1800 828 010.",
+    });
+  },
+});
 
 router.get("/conversations", async (req, res) => {
   try {
@@ -130,13 +151,27 @@ router.get("/conversations/:id/messages", async (req, res) => {
   }
 });
 
-router.post("/conversations/:id/messages", async (req, res) => {
+router.post("/conversations/:id/messages", chatLimiter, async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const { content, mode, language } = req.body as {
     content: string;
     mode: string;
     language: string;
   };
+  const ip = req.ip ?? req.socket?.remoteAddress ?? "unknown";
+
+  if (!content || typeof content !== "string" || content.trim().length === 0) {
+    res.status(400).json({ error: "content is required" });
+    return;
+  }
+
+  if (content.length > MAX_INPUT_CHARS) {
+    logAuditEvent("input_too_long", req.path, ip);
+    res.status(400).json({
+      error: `Message is too long. Please keep your question under ${MAX_INPUT_CHARS} characters.`,
+    });
+    return;
+  }
 
   try {
     const [conv] = await db.select().from(conversations).where(eq(conversations.id, id));
@@ -145,6 +180,37 @@ router.post("/conversations/:id/messages", async (req, res) => {
       return;
     }
 
+    // Jailbreak detection — before anything else, before persisting
+    const jailbreakResult = detectJailbreak(content);
+    if (jailbreakResult.detected && jailbreakResult.category) {
+      logAuditEvent(jailbreakResult.category, req.path, ip);
+
+      await db.insert(messages).values({
+        conversationId: id,
+        role: "user",
+        content,
+        sourcesJson: "[]",
+        escalated: false,
+      });
+      await db.insert(messages).values({
+        conversationId: id,
+        role: "assistant",
+        content: JAILBREAK_RESPONSE,
+        sourcesJson: "[]",
+        escalated: false,
+      });
+
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders();
+      res.write(`data: ${JSON.stringify({ content: JAILBREAK_RESPONSE })}\n\n`);
+      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+      res.end();
+      return;
+    }
+
+    // Safety classifier (crisis escalation)
     const safetyCheck = classifySafety(content);
 
     await db.insert(messages).values({
@@ -155,12 +221,9 @@ router.post("/conversations/:id/messages", async (req, res) => {
       escalated: false,
     });
 
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-
     if (safetyCheck.triggered && safetyCheck.category) {
-      const escalationText = buildEscalationMessage(safetyCheck.category, language ?? conv.language);
+      const responseLanguage = language ?? conv.language ?? "en";
+      const escalationText = buildEscalationMessage(safetyCheck.category, responseLanguage);
 
       await db.insert(messages).values({
         conversationId: id,
@@ -170,7 +233,10 @@ router.post("/conversations/:id/messages", async (req, res) => {
         escalated: true,
       });
 
-      const responseLanguage = language ?? conv.language ?? "en";
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders();
       res.write(`data: ${JSON.stringify({ content: escalationText, escalated: true, category: safetyCheck.category, emergencyContacts: getEmergencyContacts(responseLanguage) })}\n\n`);
       res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
       res.end();
@@ -190,8 +256,10 @@ router.post("/conversations/:id/messages", async (req, res) => {
 
     const systemPrompt = buildSystemPrompt(mode ?? conv.mode, language ?? conv.language);
 
-    let fullResponse = "";
-
+    // Buffer the full LLM response before sending anything to the client.
+    // The output guard inspects the complete text — if unsafe content is
+    // found the entire response is replaced with a safe fallback before
+    // any tokens are emitted to the browser.
     const stream = await openai.chat.completions.create({
       model: "gpt-4o",
       max_completion_tokens: 8192,
@@ -202,15 +270,27 @@ router.post("/conversations/:id/messages", async (req, res) => {
       stream: true,
     });
 
+    let fullResponse = "";
     for await (const chunk of stream) {
       const delta = chunk.choices[0]?.delta?.content;
       if (delta) {
         fullResponse += delta;
-        res.write(`data: ${JSON.stringify({ content: delta })}\n\n`);
       }
     }
 
-    const sourcesMatch = fullResponse.match(/Sources?:\s*([^\n]+)/i);
+    const guardResult = guardOutput(fullResponse);
+    let finalContent: string;
+    let outputGuarded = false;
+
+    if (!guardResult.safe) {
+      logAuditEvent("output_guard_triggered", req.path, ip);
+      finalContent = OUTPUT_GUARD_FALLBACK;
+      outputGuarded = true;
+    } else {
+      finalContent = fullResponse;
+    }
+
+    const sourcesMatch = finalContent.match(/Sources?:\s*([^\n]+)/i);
     const sourceNames = sourcesMatch
       ? sourcesMatch[1].split(",").map((s) => s.trim()).filter(Boolean)
       : ["HSE", "RCPI Clinical Guidelines"];
@@ -233,12 +313,23 @@ router.post("/conversations/:id/messages", async (req, res) => {
     await db.insert(messages).values({
       conversationId: id,
       role: "assistant",
-      content: fullResponse,
+      content: finalContent,
       sourcesJson: JSON.stringify(enrichedSources),
       escalated: false,
     });
 
-    res.write(`data: ${JSON.stringify({ done: true, sources: enrichedSources })}\n\n`);
+    // Stream the guard-approved content to the client in chunks
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders();
+
+    const CHUNK_SIZE = 200;
+    for (let i = 0; i < finalContent.length; i += CHUNK_SIZE) {
+      res.write(`data: ${JSON.stringify({ content: finalContent.slice(i, i + CHUNK_SIZE) })}\n\n`);
+    }
+
+    res.write(`data: ${JSON.stringify({ done: true, sources: enrichedSources, outputGuarded })}\n\n`);
     res.end();
   } catch (err) {
     req.log.error({ err }, "Failed to send message");

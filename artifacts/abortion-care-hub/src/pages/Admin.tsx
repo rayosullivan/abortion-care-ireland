@@ -69,7 +69,7 @@ function PassphraseGate({ onUnlock }: { onUnlock: (secret: string) => void }) {
     setChecking(true);
     try {
       const res = await apiFetch("/api/admin/sources", value);
-      if (res.ok || res.status !== 401) {
+      if (res.ok) {
         onUnlock(value);
       } else {
         setError(true);
