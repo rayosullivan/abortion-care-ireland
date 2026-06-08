@@ -13,9 +13,21 @@ import {
   Building2,
   BarChart3,
   ClipboardCheck,
+  ClipboardCopy,
+  Check,
+  Mail,
 } from "lucide-react";
 import clsx from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  type ReportBlock,
+  type ReportDoc,
+  buildReportText,
+  copyText,
+  emailReportWithPdf,
+} from "@/lib/export-utils";
+
+const HPSC_NOTIFICATION_EMAIL = "topnotification@hpsc.ie";
 
 const HSE_REGIONS = [
   "CHO 1 — Donegal, Sligo, Leitrim, Cavan, Monaghan",
@@ -412,11 +424,124 @@ export default function MinisterNotification() {
   const [step, setStep] = useState(1);
   const [provider, setProvider] = useState<ProviderDetails>(defaultProvider);
   const [stats, setStats] = useState<StatisticalReturns>(defaultStats);
+  const [copied, setCopied] = useState(false);
 
   function reset() {
     setProvider(defaultProvider);
     setStats(defaultStats);
     setStep(1);
+  }
+
+  function buildNotificationReport(): ReportDoc {
+    const totalTerminations =
+      num(stats.section9Count) + num(stats.section10Count) + num(stats.section11Count) + num(stats.section12Count);
+    const quarterPeriods: Record<string, string> = {
+      Q1: "1 January \u2013 31 March",
+      Q2: "1 April \u2013 30 June",
+      Q3: "1 July \u2013 30 September",
+      Q4: "1 October \u2013 31 December",
+    };
+    const providerTypeLabels: Record<string, string> = {
+      gp: "General Practitioner",
+      hospital: "Hospital",
+      clinic: "Approved Clinic",
+      "": "\u2014",
+    };
+
+    const blocks: ReportBlock[] = [];
+
+    blocks.push({
+      heading: "Part A \u2014 Provider Details",
+      lines: [
+        `Practitioner: ${provider.practitionerName || "\u2014"}`,
+        `Medical Council Registration No.: ${provider.mcnNumber || "\u2014"}`,
+        `Practice / Institution: ${provider.institutionName || "\u2014"}`,
+        `Provider type: ${providerTypeLabels[provider.providerType]}`,
+        `HSE Region / Hospital Group: ${provider.hseRegion || "\u2014"}`,
+        `Reporting period: ${provider.quarter || "\u2014"} ${provider.year}${provider.quarter ? ` (${quarterPeriods[provider.quarter]})` : ""}`,
+      ],
+    });
+
+    blocks.push({
+      heading: "C.1 \u2014 Terminations by Legal Ground",
+      lines: [
+        `Section 9 (emergency risk to life): ${num(stats.section9Count)}`,
+        `Section 10 (non-immediate risk to life): ${num(stats.section10Count)}`,
+        `Section 11 (foetal abnormality): ${num(stats.section11Count)}`,
+        `Section 12 (early termination, \u2264 12 weeks): ${num(stats.section12Count)}`,
+        `Total terminations: ${totalTerminations}`,
+      ],
+    });
+
+    if (num(stats.section12Count) > 0) {
+      blocks.push({
+        heading: "C.2 \u2014 Section 12 by Gestational Age",
+        lines: [
+          `\u2264 6 weeks: ${num(stats.section12Under6w)}`,
+          `7\u20139 weeks: ${num(stats.section12_7to9w)}`,
+          `>9\u201312 weeks: ${num(stats.section12_9to12w)}`,
+        ],
+      });
+      blocks.push({
+        heading: "C.3 \u2014 Section 12 by Method",
+        lines: [
+          `Medical (mifepristone + misoprostol): ${num(stats.section12Medical)}`,
+          `Surgical (vacuum aspiration / D&C): ${num(stats.section12Surgical)}`,
+        ],
+      });
+    }
+
+    blocks.push({
+      heading: "C.4 \u2014 Additional Returns",
+      lines: [
+        `Referred on to another provider: ${num(stats.referredOnCount)}`,
+        `Conscientious objection referrals (Section 22): ${num(stats.conscientiousObjectionCount)}`,
+        `Incomplete abortion \u2014 further treatment required: ${num(stats.incompleteAbortionCount)}`,
+        `Emergency hospital admissions: ${num(stats.emergencyHospitalAdmissions)}`,
+        `Consultations \u2014 no termination carried out: ${num(stats.noTerminationCarriedOut)}`,
+      ],
+    });
+
+    blocks.push({
+      heading: "Declaration",
+      lines: [
+        "Notification under Section 20 of the Health (Regulation of Termination of Pregnancy) Act 2018.",
+        "No patient-identifiable information is included in this return.",
+      ],
+    });
+
+    return {
+      title: "Notification to the Minister for Health",
+      subtitle: "Section 20 Quarterly Statistical Return",
+      blocks,
+    };
+  }
+
+  async function handleCopyReturn() {
+    const ok = await copyText(buildReportText(buildNotificationReport()));
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  }
+
+  function handleEmailReturn() {
+    const report = buildNotificationReport();
+    const periodLabel = `${provider.quarter || "Q"}-${provider.year}`;
+    const filename = `section20-notification-${periodLabel}.pdf`;
+    emailReportWithPdf({
+      doc: report,
+      filename,
+      to: HPSC_NOTIFICATION_EMAIL,
+      subject: `Section 20 Notification \u2014 ${provider.quarter || ""} ${provider.year} \u2014 ${provider.institutionName || "Provider"}`.replace(/\s+/g, " ").trim(),
+      body:
+        `Please find attached the Section 20 quarterly statistical return PDF ("${filename}").\n\n` +
+        `The PDF has been downloaded to your device \u2014 please attach it to this email before sending.\n\n` +
+        `Provider: ${provider.practitionerName || "\u2014"} (MCN ${provider.mcnNumber || "\u2014"})\n` +
+        `Institution: ${provider.institutionName || "\u2014"}\n` +
+        `Reporting period: ${provider.quarter || "\u2014"} ${provider.year}\n\n` +
+        `No patient-identifiable information is included in this return.`,
+    });
   }
 
   function updateProvider(key: keyof ProviderDetails, value: string) {
@@ -773,7 +898,20 @@ export default function MinisterNotification() {
           <motion.div key="step3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-bold">Generated Notification</h2>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={handleCopyReturn}
+                  className="flex items-center gap-2 px-4 py-2 border-2 border-border rounded-xl text-sm font-semibold hover:bg-secondary transition-all"
+                >
+                  {copied ? <Check className="w-4 h-4 text-green-600" /> : <ClipboardCopy className="w-4 h-4" />}
+                  {copied ? "Copied" : "Copy"}
+                </button>
+                <button
+                  onClick={handleEmailReturn}
+                  className="flex items-center gap-2 px-4 py-2 border-2 border-border rounded-xl text-sm font-semibold hover:bg-secondary transition-all"
+                >
+                  <Mail className="w-4 h-4" /> Email to HPSC
+                </button>
                 <button
                   onClick={() => window.print()}
                   className="flex items-center gap-2 px-4 py-2 border-2 border-border rounded-xl text-sm font-semibold hover:bg-secondary transition-all"

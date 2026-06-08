@@ -18,9 +18,19 @@ import {
   ShieldAlert,
   RotateCcw,
   Printer,
+  ClipboardCopy,
+  Check,
+  Mail,
 } from "lucide-react";
 import clsx from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  type ReportBlock,
+  type ReportDoc,
+  buildReportText,
+  copyText,
+  emailReportWithPdf,
+} from "@/lib/export-utils";
 
 function addDays(date: Date, days: number): Date {
   const d = new Date(date);
@@ -562,6 +572,7 @@ export default function PatientAssessment() {
   const { mode } = useAppStore();
   const [, navigate] = useLocation();
   const [step, setStep] = useState(1);
+  const [copied, setCopied] = useState(false);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -600,6 +611,109 @@ export default function PatientAssessment() {
   function reset() {
     setState({ lmpDate: "", riskFactors: new Set(), comorbidities: new Set(), additionalNotes: "" });
     setStep(1);
+  }
+
+  function buildAssessmentReport(): ReportDoc {
+    if (!gestAge || !lmpDate) {
+      return { title: "Patient Assessment", blocks: [] };
+    }
+    const selectedRisk = RISK_FACTORS.filter(f => state.riskFactors.has(f.id));
+    const selectedComorb = COMORBIDITIES.filter(c => state.comorbidities.has(c.id));
+    const pathway = requiresHospital
+      ? "Hospital referral required"
+      : "Standard medical abortion pathway (GP-led, Section 12)";
+
+    const blocks: ReportBlock[] = [];
+
+    blocks.push({
+      heading: "Assessment Summary",
+      lines: [
+        `Gestational age: ${gestAge.weeks} weeks${gestAge.days > 0 ? ` ${gestAge.days} days` : ""}`,
+        `Last menstrual period (LMP): ${formatShortDate(lmpDate)}`,
+        `Assessment date: ${formatShortDate(today)}`,
+        `Recommended pathway: ${pathway}`,
+      ],
+    });
+
+    blocks.push({
+      heading: "Risk Factor Screening",
+      lines: selectedRisk.length
+        ? selectedRisk.map(f => `- ${f.label}: ${f.detail}`)
+        : ["- No red-flag risk factors identified"],
+    });
+
+    blocks.push({
+      heading: "Clinical History & Comorbidities",
+      lines: selectedComorb.length
+        ? selectedComorb.map(c => `- ${c.label}`)
+        : ["- None reported"],
+    });
+
+    if (state.additionalNotes.trim()) {
+      blocks.push({ heading: "Clinical Notes", lines: [state.additionalNotes.trim()] });
+    }
+
+    if (requiresHospital) {
+      const recs: string[] = [];
+      if (isOver12Weeks) {
+        recs.push("- Gestation \u2265 12 weeks: outside the scope of GP-provided medical abortion under Section 12. Refer to a specialist gynaecology unit.");
+      }
+      if (selectedRisk.length) {
+        recs.push("- Red-flag risk factor(s) present: do NOT administer mifepristone or misoprostol until ectopic pregnancy and other serious pathology have been excluded.");
+      }
+      recs.push("- Arrange urgent referral / transfer to the gynaecology team at the nearest maternity hospital. If haemodynamically unstable, call 999/112.");
+      blocks.push({ heading: "Recommended Actions", lines: recs });
+    } else {
+      blocks.push({
+        heading: "Recommended Actions",
+        lines: [
+          "- Eligible for medical abortion under Section 12 (\u2264 12 weeks).",
+          "- Mandatory 3-day waiting period applies before treatment (Section 12).",
+          "- Standard regimen: mifepristone 200 mg orally, followed 24\u201348h later by misoprostol 800 mcg.",
+          "- Arrange follow-up to confirm complete abortion and review contraception.",
+        ],
+      });
+    }
+
+    blocks.push({
+      heading: "Legal Basis",
+      lines: [
+        "Health (Regulation of Termination of Pregnancy) Act 2018, Section 12. This summary provides clinical guidance only and does not replace clinical judgement (RCPI / FSRH guidelines).",
+      ],
+    });
+
+    return {
+      title: "Patient Assessment \u2014 Termination of Pregnancy",
+      subtitle: "Clinical pathway summary \u00b7 For Electronic Medical Record",
+      blocks,
+    };
+  }
+
+  async function handleCopyForEmr() {
+    const ok = await copyText(buildReportText(buildAssessmentReport()));
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  }
+
+  function handleEmailToEmr() {
+    if (!gestAge || !lmpDate) return;
+    const report = buildAssessmentReport();
+    const filename = `patient-assessment-${state.lmpDate || "summary"}.pdf`;
+    const pathway = requiresHospital ? "Hospital referral required" : "Standard medical abortion pathway (Section 12)";
+    emailReportWithPdf({
+      doc: report,
+      filename,
+      subject: "Patient Assessment \u2014 Termination of Pregnancy (clinical summary)",
+      body:
+        `A clinical summary PDF ("${filename}") has been generated and downloaded to your device. ` +
+        `Please attach it to this email before sending to the patient's record / EMR.\n\n` +
+        `Gestational age: ${gestAge.weeks} weeks${gestAge.days > 0 ? ` ${gestAge.days} days` : ""}\n` +
+        `Recommended pathway: ${pathway}\n` +
+        `Assessment date: ${formatShortDate(today)}\n\n` +
+        `Full details are in the attached PDF.`,
+    });
   }
 
   if (mode !== "clinician") {
@@ -841,7 +955,20 @@ export default function PatientAssessment() {
           <motion.div key="step4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-bold">Generated Clinical Pathway</h2>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={handleCopyForEmr}
+                  className="flex items-center gap-2 px-4 py-2 border-2 border-border rounded-xl text-sm font-semibold hover:bg-secondary transition-all"
+                >
+                  {copied ? <Check className="w-4 h-4 text-green-600" /> : <ClipboardCopy className="w-4 h-4" />}
+                  {copied ? "Copied" : "Copy for EMR"}
+                </button>
+                <button
+                  onClick={handleEmailToEmr}
+                  className="flex items-center gap-2 px-4 py-2 border-2 border-border rounded-xl text-sm font-semibold hover:bg-secondary transition-all"
+                >
+                  <Mail className="w-4 h-4" /> Email to EMR
+                </button>
                 <button
                   onClick={() => window.print()}
                   className="flex items-center gap-2 px-4 py-2 border-2 border-border rounded-xl text-sm font-semibold hover:bg-secondary transition-all"
