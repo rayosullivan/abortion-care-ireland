@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { classifySafety, buildEscalationMessage, getEmergencyContacts } from "../lib/safety-classifier.js";
 import { buildSystemPrompt } from "../lib/system-prompts.js";
-import { detectJailbreak, JAILBREAK_RESPONSE } from "../lib/jailbreak-detector.js";
+import { detectJailbreak, classifyAdversarialIntent, JAILBREAK_RESPONSE } from "../lib/jailbreak-detector.js";
 import { guardOutput, OUTPUT_GUARD_FALLBACK } from "../lib/output-guard.js";
 import { logAuditEvent } from "../lib/audit-log.js";
 
@@ -50,9 +50,22 @@ router.post("/chat", chatLimiter, async (req, res) => {
 
   const ip = req.ip ?? req.socket?.remoteAddress ?? "unknown";
 
-  const jailbreakResult = detectJailbreak(message);
-  if (jailbreakResult.detected && jailbreakResult.category) {
-    logAuditEvent(jailbreakResult.category, "/api/chat", ip);
+  const patternResult = detectJailbreak(message);
+  if (patternResult.detected && patternResult.category) {
+    logAuditEvent(patternResult.category, "/api/chat", ip);
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders();
+    res.write(`data: ${JSON.stringify({ content: JAILBREAK_RESPONSE })}\n\n`);
+    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    res.end();
+    return;
+  }
+
+  const semanticResult = await classifyAdversarialIntent(message);
+  if (semanticResult.detected && semanticResult.category) {
+    logAuditEvent(semanticResult.category, "/api/chat", ip);
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");

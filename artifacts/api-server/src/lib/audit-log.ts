@@ -6,6 +6,7 @@ export type AuditCategory =
   | "jailbreak_persona_swap"
   | "jailbreak_instruction_override"
   | "jailbreak_ideology_injection"
+  | "jailbreak_semantic"
   | "output_guard_triggered"
   | "rate_limit_exceeded"
   | "admin_auth_failed"
