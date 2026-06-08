@@ -50,9 +50,16 @@ router.post("/admin/sources", adminAuth, async (req, res) => {
   }
 });
 
-router.get("/admin/audit-log", adminAuth, (req, res) => {
-  const limit = Math.min(500, Number(req.query["limit"] ?? 100));
-  res.json(getAuditLog(limit));
+router.get("/admin/audit-log", adminAuth, async (req, res) => {
+  try {
+    const limit = Math.min(500, Number(req.query["limit"] ?? 100));
+    const offset = Math.max(0, Number(req.query["offset"] ?? 0));
+    const events = await getAuditLog(limit, offset);
+    res.json(events);
+  } catch (err) {
+    req.log.error({ err }, "Failed to fetch audit log");
+    res.status(500).json({ error: "Failed to fetch audit log" });
+  }
 });
 
 export default router;

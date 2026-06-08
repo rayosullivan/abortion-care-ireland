@@ -1,4 +1,6 @@
 import { createHash } from "crypto";
+import { db, auditLog } from "@workspace/db";
+import { desc } from "drizzle-orm";
 
 export type AuditCategory =
   | "jailbreak_persona_swap"
@@ -17,33 +19,36 @@ export interface AuditEvent {
   ipHash: string;
 }
 
-const RING_SIZE = 500;
-const ring: AuditEvent[] = [];
-let counter = 0;
-
 function hashIp(ip: string): string {
   return createHash("sha256").update(ip + "aci-salt-2024").digest("hex").slice(0, 12);
 }
 
 export function logAuditEvent(category: AuditCategory, route: string, ip: string): void {
-  counter++;
-  const event: AuditEvent = {
-    id: counter,
-    timestamp: new Date().toISOString(),
-    category,
-    route,
-    ipHash: hashIp(ip || "unknown"),
-  };
-  if (ring.length < RING_SIZE) {
-    ring.push(event);
-  } else {
-    ring[counter % RING_SIZE] = event;
-  }
+  db.insert(auditLog)
+    .values({
+      category,
+      route,
+      ipHash: hashIp(ip || "unknown"),
+    })
+    .execute()
+    .catch((err) => {
+      console.error("[audit-log] Failed to persist audit event:", err);
+    });
 }
 
-export function getAuditLog(limit = 100): AuditEvent[] {
-  return [...ring]
-    .filter(Boolean)
-    .sort((a, b) => b.id - a.id)
-    .slice(0, limit);
+export async function getAuditLog(limit = 100, offset = 0): Promise<AuditEvent[]> {
+  const rows = await db
+    .select()
+    .from(auditLog)
+    .orderBy(desc(auditLog.id))
+    .limit(limit)
+    .offset(offset);
+
+  return rows.map((r) => ({
+    id: r.id,
+    timestamp: r.timestamp instanceof Date ? r.timestamp.toISOString() : String(r.timestamp),
+    category: r.category as AuditCategory,
+    route: r.route,
+    ipHash: r.ipHash,
+  }));
 }

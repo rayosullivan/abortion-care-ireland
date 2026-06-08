@@ -7,3 +7,4 @@ export * from "./sources";
 export * from "./safety_events";
 export * from "./chat_sessions";
 export * from "./red_flag_pathways";
+export * from "./audit_log";
