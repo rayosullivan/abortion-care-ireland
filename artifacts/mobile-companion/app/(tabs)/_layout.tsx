@@ -5,7 +5,6 @@ import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
 import { SymbolView } from "expo-symbols";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { Accelerometer } from "expo-sensors";
 import React from "react";
 import {
   Platform,
@@ -34,11 +33,14 @@ function useShakeToExit() {
       return;
     }
 
+    const { Accelerometer } = require("expo-sensors");
+
     let shakeTimestamps: number[] = [];
     let lastExit = 0;
 
     Accelerometer.setUpdateInterval(100);
-    const subscription = Accelerometer.addListener(({ x, y, z }) => {
+    const subscription = Accelerometer.addListener(
+      ({ x, y, z }: { x: number; y: number; z: number }) => {
       const magnitude = Math.sqrt(x * x + y * y + z * z);
       if (magnitude < SHAKE_THRESHOLD) {
         return;

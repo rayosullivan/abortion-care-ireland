@@ -1,7 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { fetch } from "expo/fetch";
-import React, { useState, useRef, useCallback } from "react";
+import React, { useRef, useCallback } from "react";
 import {
   View,
   Text,
@@ -15,19 +14,8 @@ import {
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useChat, type Message } from "@/contexts/ChatContext";
 import { useColors } from "@/hooks/useColors";
-
-interface Message {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-}
-
-let msgCounter = 0;
-function genId(): string {
-  msgCounter++;
-  return `msg-${Date.now()}-${msgCounter}-${Math.random().toString(36).substr(2, 9)}`;
-}
 
 function TypingIndicator({ colors: c }: { colors: ReturnType<typeof useColors> }) {
   return (
@@ -141,126 +129,27 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const colors = useColors();
   const inputRef = useRef<TextInput>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [inputText, setInputText] = useState("");
-  const [isStreaming, setIsStreaming] = useState(false);
-  const [showTyping, setShowTyping] = useState(false);
+  const {
+    messages,
+    inputText,
+    setInputText,
+    isStreaming,
+    showTyping,
+    sendMessage,
+    newConversation,
+  } = useChat();
 
-  const clearChat = useCallback(() => {
+  const handleNewConversation = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setMessages([]);
-    setInputText("");
-  }, []);
+    newConversation();
+  }, [newConversation]);
 
-  const sendMessage = useCallback(async () => {
-    const text = inputText.trim();
-    if (!text || isStreaming) return;
-
-    const currentMessages = [...messages];
-    setInputText("");
-    setIsStreaming(true);
-    setShowTyping(true);
-
-    const userMsg: Message = { id: genId(), role: "user", content: text };
-    setMessages((prev) => [...prev, userMsg]);
-
-    try {
-      inputRef.current?.focus();
-
-      const domain = process.env.EXPO_PUBLIC_DOMAIN;
-      const baseUrl = domain ? `https://${domain}` : "";
-
-      const history = currentMessages.map((m) => ({
-        role: m.role,
-        content: m.content,
-      }));
-
-      const response = await fetch(`${baseUrl}/api/chat`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "text/event-stream",
-        },
-        body: JSON.stringify({
-          message: text,
-          mode: "patient",
-          language: "en",
-          history,
-        }),
-      });
-
-      if (!response.ok) throw new Error("Network error");
-
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error("No stream");
-
-      const decoder = new TextDecoder();
-      let fullContent = "";
-      let buffer = "";
-      let assistantAdded = false;
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          const data = line.slice(6).trim();
-          if (data === "[DONE]") continue;
-          try {
-            const parsed = JSON.parse(data);
-            if (parsed.done) continue;
-            if (parsed.content) {
-              fullContent += parsed.content;
-              if (!assistantAdded) {
-                setShowTyping(false);
-                setMessages((prev) => [
-                  ...prev,
-                  { id: genId(), role: "assistant", content: fullContent },
-                ]);
-                assistantAdded = true;
-              } else {
-                setMessages((prev) => {
-                  const updated = [...prev];
-                  updated[updated.length - 1] = {
-                    ...updated[updated.length - 1],
-                    content: fullContent,
-                  };
-                  return updated;
-                });
-              }
-            }
-          } catch {}
-        }
-      }
-
-      if (!assistantAdded && fullContent) {
-        setShowTyping(false);
-        setMessages((prev) => [
-          ...prev,
-          { id: genId(), role: "assistant", content: fullContent },
-        ]);
-      }
-    } catch {
-      setShowTyping(false);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: genId(),
-          role: "assistant",
-          content: "I'm having trouble connecting right now. Please try again or call My Options on Freephone 1800 828 010.",
-        },
-      ]);
-    } finally {
-      setIsStreaming(false);
-      setShowTyping(false);
+  const handleSend = useCallback(() => {
+    inputRef.current?.focus();
+    void sendMessage().finally(() => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-  }, [inputText, isStreaming, messages]);
+    });
+  }, [sendMessage]);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -293,8 +182,15 @@ export default function ChatScreen() {
             </View>
           </View>
           {messages.length > 0 && (
-            <TouchableOpacity onPress={clearChat} style={styles.clearBtn}>
-              <Ionicons name="trash-outline" size={20} color={colors.mutedForeground} />
+            <TouchableOpacity
+              onPress={handleNewConversation}
+              style={[styles.newBtn, { borderColor: colors.border, backgroundColor: colors.card }]}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="add" size={16} color={colors.primary} />
+              <Text style={[styles.newBtnText, { color: colors.primary, fontFamily: "Inter_600SemiBold" }]}>
+                New
+              </Text>
             </TouchableOpacity>
           )}
         </View>
@@ -369,7 +265,7 @@ export default function ChatScreen() {
             maxLength={500}
             blurOnSubmit={false}
             returnKeyType="send"
-            onSubmitEditing={sendMessage}
+            onSubmitEditing={handleSend}
           />
           <TouchableOpacity
             style={[
@@ -379,7 +275,7 @@ export default function ChatScreen() {
                   inputText.trim() && !isStreaming ? colors.primary : colors.muted,
               },
             ]}
-            onPress={sendMessage}
+            onPress={handleSend}
             disabled={!inputText.trim() || isStreaming}
             activeOpacity={0.8}
           >
@@ -423,7 +319,16 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 17 },
   headerSub: { fontSize: 12, marginTop: 1 },
-  clearBtn: { padding: 8 },
+  newBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  newBtnText: { fontSize: 13 },
 
   emptyState: {
     flex: 1,
