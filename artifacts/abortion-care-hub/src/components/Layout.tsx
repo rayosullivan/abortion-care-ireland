@@ -176,6 +176,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   <Link href="/" className="flex items-center gap-2">
                     <img src={logoSrc} alt="Care Hub logo" className="w-8 h-8 object-contain md:hidden" />
                     <span className="font-display font-bold text-base text-foreground">{t('brand.name')}</span>
+                    <span className="text-[9px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/30 px-1.5 py-0.5 rounded-md">Prototype</span>
                   </Link>
                 </div>
 
