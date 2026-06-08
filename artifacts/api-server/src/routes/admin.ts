@@ -1,10 +1,12 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { sources } from "@workspace/db";
+import { adminAuth } from "../middleware/admin-auth.js";
+import { getAuditLog } from "../lib/audit-log.js";
 
 const router: IRouter = Router();
 
-router.get("/admin/sources", async (req, res) => {
+router.get("/admin/sources", adminAuth, async (req, res) => {
   try {
     const all = await db.select().from(sources);
     res.json(all);
@@ -14,7 +16,7 @@ router.get("/admin/sources", async (req, res) => {
   }
 });
 
-router.post("/admin/sources", async (req, res) => {
+router.post("/admin/sources", adminAuth, async (req, res) => {
   try {
     const { title, organisation, category, type, url, tier, audience } = req.body as {
       title: string;
@@ -46,6 +48,11 @@ router.post("/admin/sources", async (req, res) => {
     req.log.error({ err }, "Failed to create source");
     res.status(500).json({ error: "Failed to create source" });
   }
+});
+
+router.get("/admin/audit-log", adminAuth, (req, res) => {
+  const limit = Math.min(500, Number(req.query["limit"] ?? 100));
+  res.json(getAuditLog(limit));
 });
 
 export default router;
