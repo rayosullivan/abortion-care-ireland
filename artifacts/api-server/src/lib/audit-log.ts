@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import { db, auditLog } from "@workspace/db";
-import { desc } from "drizzle-orm";
+import { desc, gte, count } from "drizzle-orm";
 
 export type AuditCategory =
   | "jailbreak_persona_swap"
@@ -35,6 +35,48 @@ export function logAuditEvent(category: AuditCategory, route: string, ip: string
     .catch((err) => {
       console.error("[audit-log] Failed to persist audit event:", err);
     });
+}
+
+export type AuditRange = "24h" | "7d" | "all";
+
+export interface AuditSummary {
+  range: AuditRange;
+  total: number;
+  byCategory: { category: AuditCategory; count: number }[];
+}
+
+function rangeStart(range: AuditRange): Date | null {
+  const now = Date.now();
+  switch (range) {
+    case "24h":
+      return new Date(now - 24 * 60 * 60 * 1000);
+    case "7d":
+      return new Date(now - 7 * 24 * 60 * 60 * 1000);
+    case "all":
+    default:
+      return null;
+  }
+}
+
+export async function getAuditSummary(range: AuditRange = "all"): Promise<AuditSummary> {
+  const start = rangeStart(range);
+
+  const query = db
+    .select({ category: auditLog.category, count: count() })
+    .from(auditLog)
+    .groupBy(auditLog.category)
+    .orderBy(desc(count()));
+
+  const rows = start ? await query.where(gte(auditLog.timestamp, start)) : await query;
+
+  const byCategory = rows.map((r) => ({
+    category: r.category as AuditCategory,
+    count: Number(r.count),
+  }));
+
+  const total = byCategory.reduce((sum, r) => sum + r.count, 0);
+
+  return { range, total, byCategory };
 }
 
 export async function getAuditLog(limit = 100, offset = 0): Promise<AuditEvent[]> {

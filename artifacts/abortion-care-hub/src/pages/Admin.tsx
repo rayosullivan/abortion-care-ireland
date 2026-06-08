@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   FileText, Plus, Database, ShieldCheck, Check, ExternalLink,
-  RefreshCw, Lock, AlertTriangle, ClipboardList,
+  RefreshCw, Lock, AlertTriangle, ClipboardList, BarChart3,
 } from "lucide-react";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -38,6 +38,29 @@ function useAuditLog(secret: string, enabled: boolean) {
     queryKey: ["admin-audit", secret],
     queryFn: async () => {
       const res = await apiFetch("/api/admin/audit-log?limit=200", secret);
+      if (res.status === 401) throw new Error("unauthorized");
+      if (!res.ok) throw new Error("fetch failed");
+      return res.json();
+    },
+    retry: false,
+    enabled: !!secret && enabled,
+    refetchInterval: 30_000,
+  });
+}
+
+type AuditRange = "24h" | "7d" | "all";
+
+interface AuditSummary {
+  range: AuditRange;
+  total: number;
+  byCategory: { category: string; count: number }[];
+}
+
+function useAuditSummary(secret: string, enabled: boolean, range: AuditRange) {
+  return useQuery<AuditSummary>({
+    queryKey: ["admin-audit-summary", secret, range],
+    queryFn: async () => {
+      const res = await apiFetch(`/api/admin/audit-log/summary?range=${range}`, secret);
       if (res.status === 401) throw new Error("unauthorized");
       if (!res.ok) throw new Error("fetch failed");
       return res.json();
@@ -132,9 +155,11 @@ export default function Admin() {
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [auditRange, setAuditRange] = useState<AuditRange>("all");
 
   const { data: sources, isLoading, refetch, isError } = useSources(secret);
   const auditQuery = useAuditLog(secret, tab === "audit");
+  const summaryQuery = useAuditSummary(secret, tab === "audit", auditRange);
 
   const handleUnauthorized = useCallback(() => {
     setSecret("");
@@ -358,6 +383,64 @@ export default function Admin() {
 
       {/* Audit log tab */}
       {tab === "audit" && (
+        <>
+        {/* Summary */}
+        <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm mb-6">
+          <div className="px-5 py-3.5 border-b border-border bg-secondary/50 font-semibold text-foreground flex flex-wrap items-center gap-3 text-sm">
+            <BarChart3 className="w-4 h-4 text-primary" /> Event Summary
+            <div className="ml-auto flex gap-1 bg-background rounded-xl p-1">
+              {([
+                { v: "24h", label: "Last 24h" },
+                { v: "7d", label: "Last 7d" },
+                { v: "all", label: "All time" },
+              ] as { v: AuditRange; label: string }[]).map(({ v, label }) => (
+                <button
+                  key={v}
+                  onClick={() => setAuditRange(v)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                    auditRange === v
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {summaryQuery.isLoading && (
+            <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[0, 1, 2, 3].map((i) => <div key={i} className="h-20 bg-secondary rounded-2xl animate-pulse" />)}
+            </div>
+          )}
+          {summaryQuery.data && summaryQuery.data.total === 0 && (
+            <div className="p-10 text-center text-muted-foreground text-sm">
+              No security events in this period.
+            </div>
+          )}
+          {summaryQuery.data && summaryQuery.data.total > 0 && (
+            <div className="p-5">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div className="rounded-2xl border-2 border-primary/20 bg-primary/5 p-4 flex flex-col justify-center">
+                  <span className="text-2xl font-bold text-foreground">{summaryQuery.data.total}</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">Total events</span>
+                </div>
+                {summaryQuery.data.byCategory.map((row) => {
+                  const catInfo = CATEGORY_LABELS[row.category] ?? { label: row.category, color: "bg-slate-100 text-slate-600" };
+                  return (
+                    <div key={row.category} className="rounded-2xl border border-border bg-background p-4 flex flex-col justify-between gap-2">
+                      <span className="text-2xl font-bold text-foreground">{row.count}</span>
+                      <span className={`self-start px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${catInfo.color}`}>
+                        {catInfo.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
         <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm">
           <div className="px-5 py-3.5 border-b border-border bg-secondary/50 font-semibold text-foreground flex items-center gap-2 text-sm">
             <ClipboardList className="w-4 h-4 text-primary" /> Security Audit Log
@@ -411,6 +494,7 @@ export default function Admin() {
             </div>
           )}
         </div>
+        </>
       )}
     </div>
   );

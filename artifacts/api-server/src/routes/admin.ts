@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { sources } from "@workspace/db";
 import { adminAuth } from "../middleware/admin-auth.js";
-import { getAuditLog } from "../lib/audit-log.js";
+import { getAuditLog, getAuditSummary, type AuditRange } from "../lib/audit-log.js";
 
 const router: IRouter = Router();
 
@@ -47,6 +47,19 @@ router.post("/admin/sources", adminAuth, async (req, res) => {
   } catch (err) {
     req.log.error({ err }, "Failed to create source");
     res.status(500).json({ error: "Failed to create source" });
+  }
+});
+
+router.get("/admin/audit-log/summary", adminAuth, async (req, res) => {
+  try {
+    const rangeParam = String(req.query["range"] ?? "all");
+    const range: AuditRange =
+      rangeParam === "24h" || rangeParam === "7d" ? rangeParam : "all";
+    const summary = await getAuditSummary(range);
+    res.json(summary);
+  } catch (err) {
+    req.log.error({ err }, "Failed to fetch audit log summary");
+    res.status(500).json({ error: "Failed to fetch audit log summary" });
   }
 });
 
