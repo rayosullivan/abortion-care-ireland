@@ -1,7 +1,14 @@
 import { useState, useMemo } from "react";
-import { differenceInDays, addDays, format, isAfter, isBefore, isToday, startOfToday } from "date-fns";
+import { differenceInDays, addDays, format, isAfter, startOfToday, type Locale } from "date-fns";
+import { enIE } from "date-fns/locale/en-IE";
+import { pl } from "date-fns/locale/pl";
+import { ro } from "date-fns/locale/ro";
+import { pt } from "date-fns/locale/pt";
+import { uk } from "date-fns/locale/uk";
 import { motion, AnimatePresence } from "framer-motion";
 import { CalendarDays, CheckCircle2, AlertTriangle, Clock, Info, PhoneCall } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useAppStore } from "@/store/app-store";
 
 // Irish law timeline constants (days from LMP)
 const GP_EMA_LAST_DAY = 69;    // 9+6 weeks — last day GP can provide EMA in the community
@@ -9,95 +16,72 @@ const LAST_CONSULT_DAY = 81;   // 11+4 weeks — last day for first consultation
 const HARD_LIMIT_DAYS = 84;    // 12+0 weeks — absolute legal limit on-request (Section 12)
 const DISPLAY_END_DAYS = 91;   // 13 weeks — right edge of visual timeline
 
+const WEEK_MARKERS = [4, 6, 8, 10, 12];
+
+// date-fns has no Irish (ga) locale — fall back to Irish English
+const DATE_FNS_LOCALES: Record<string, Locale> = { en: enIE, "ga": enIE, pl, ro, pt, uk };
+
 interface Zone {
   startDay: number;
   endDay: number;
   color: string;
-  label: string;
+  barLabelKey: string;
+  legendKey: string;
 }
 
 const ZONES: Zone[] = [
-  { startDay: 0,                endDay: GP_EMA_LAST_DAY,    color: "bg-emerald-400",        label: "GP EMA" },
-  { startDay: GP_EMA_LAST_DAY,  endDay: LAST_CONSULT_DAY,  color: "bg-amber-400",          label: "Specialist" },
-  { startDay: LAST_CONSULT_DAY, endDay: HARD_LIMIT_DAYS,   color: "bg-orange-500",         label: "Urgent" },
-  { startDay: HARD_LIMIT_DAYS,  endDay: DISPLAY_END_DAYS,  color: "bg-slate-300 dark:bg-slate-600", label: "Over limit" },
+  { startDay: 0,                endDay: GP_EMA_LAST_DAY,    color: "bg-emerald-400",                        barLabelKey: "calc.bar_gp",         legendKey: "calc.legend_gp" },
+  { startDay: GP_EMA_LAST_DAY,  endDay: LAST_CONSULT_DAY,  color: "bg-amber-400",                          barLabelKey: "calc.bar_specialist",  legendKey: "calc.legend_specialist" },
+  { startDay: LAST_CONSULT_DAY, endDay: HARD_LIMIT_DAYS,   color: "bg-orange-500",                         barLabelKey: "",                     legendKey: "calc.legend_urgent" },
+  { startDay: HARD_LIMIT_DAYS,  endDay: DISPLAY_END_DAYS,  color: "bg-slate-300 dark:bg-slate-600",        barLabelKey: "",                     legendKey: "calc.legend_beyond" },
 ];
-
-const WEEK_MARKERS = [4, 6, 8, 10, 12];
 
 function daysToPct(days: number) {
   return Math.min(100, Math.max(0, (days / DISPLAY_END_DAYS) * 100));
 }
 
-function fmtWeeks(days: number) {
-  const w = Math.floor(days / 7);
-  const d = days % 7;
-  return d === 0 ? `${w} weeks` : `${w} weeks ${d} day${d !== 1 ? "s" : ""}`;
-}
-
 type StatusLevel = "safe" | "referral" | "urgent" | "over";
 
-interface Status {
+interface StatusData {
   level: StatusLevel;
-  heading: string;
-  body: string;
-  note?: string;
+  days: number;
+  lmp: Date;
   bg: string;
   border: string;
   headingColor: string;
   icon: React.ReactNode;
 }
 
-function getStatus(days: number, lmp: Date): Status {
-  const gest = fmtWeeks(days);
-  const gpLastDate   = format(addDays(lmp, GP_EMA_LAST_DAY),   "d MMMM yyyy");
-  const lastConsDate = format(addDays(lmp, LAST_CONSULT_DAY),  "d MMMM yyyy");
-  const hardDate     = format(addDays(lmp, HARD_LIMIT_DAYS),   "d MMMM yyyy");
-  const remaining    = HARD_LIMIT_DAYS - days;
-
+function getStatusData(days: number, lmp: Date): StatusData {
   if (days <= GP_EMA_LAST_DAY) {
-    const daysToReferral = GP_EMA_LAST_DAY - days;
     return {
-      level: "safe",
-      heading: `${gest} pregnant — GP Early Medical Abortion available`,
-      body: `You are within the GP EMA window. A GP can prescribe mifepristone and misoprostol directly in the community. Don't delay — the last day for GP EMA is ${gpLastDate} (9 weeks 6 days). After that you will need a hospital or specialist referral.`,
-      note: `You have ${daysToReferral} day${daysToReferral !== 1 ? "s" : ""} before a hospital referral becomes necessary.`,
+      level: "safe", days, lmp,
       bg: "bg-emerald-50 dark:bg-emerald-950/30",
       border: "border-emerald-200 dark:border-emerald-800",
       headingColor: "text-emerald-800 dark:text-emerald-300",
       icon: <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />,
     };
   }
-
   if (days <= LAST_CONSULT_DAY) {
     return {
-      level: "referral",
-      heading: `${gest} pregnant — Hospital or specialist referral needed`,
-      body: `GP Early Medical Abortion in the community is no longer available. You need a referral to a hospital or specialist service. There is a mandatory 3-day wait between your first consultation and treatment, so the last date to have your first consultation is ${lastConsDate}. The 12-week legal deadline is ${hardDate}.`,
-      note: `You have ${remaining} day${remaining !== 1 ? "s" : ""} until the 12-week deadline. Act now.`,
+      level: "referral", days, lmp,
       bg: "bg-amber-50 dark:bg-amber-950/30",
       border: "border-amber-200 dark:border-amber-800",
       headingColor: "text-amber-800 dark:text-amber-300",
       icon: <AlertTriangle className="w-6 h-6 text-amber-600 shrink-0" />,
     };
   }
-
   if (days < HARD_LIMIT_DAYS) {
     return {
-      level: "urgent",
-      heading: `${gest} pregnant — ${remaining} day${remaining !== 1 ? "s" : ""} remaining — contact a doctor today`,
-      body: `You are within the mandatory 3-day waiting period. You must have your first consultation today or tomorrow for treatment to still fall within the 12-week legal limit (${hardDate}). Contact a healthcare provider immediately or call My Options on 1800 828 010 (free, confidential, 24/7).`,
+      level: "urgent", days, lmp,
       bg: "bg-red-50 dark:bg-red-950/30",
       border: "border-red-200 dark:border-red-800",
       headingColor: "text-red-800 dark:text-red-300",
       icon: <Clock className="w-6 h-6 text-red-600 shrink-0 animate-pulse" />,
     };
   }
-
   return {
-    level: "over",
-    heading: `${gest} pregnant — beyond the 12-week on-request limit`,
-    body: `The 12-week limit for termination on request (Section 12) passed on ${hardDate}. Termination may still be possible in specific circumstances — risk to life or health, or fatal fetal anomaly — under Sections 9, 10, or 11 of the Health (Regulation of Termination of Pregnancy) Act 2018. Contact a GP, a hospital, or My Options on 1800 828 010 to discuss your options.`,
+    level: "over", days, lmp,
     bg: "bg-slate-50 dark:bg-slate-900/50",
     border: "border-slate-200 dark:border-slate-700",
     headingColor: "text-slate-700 dark:text-slate-300",
@@ -106,11 +90,25 @@ function getStatus(days: number, lmp: Date): Status {
 }
 
 export function PregnancyCalculator() {
+  const { t } = useTranslation();
+  const language = useAppStore((s) => s.language);
+  const locale = DATE_FNS_LOCALES[language] ?? enIE;
+
   const [lmpValue, setLmpValue] = useState("");
   const todayStr = format(startOfToday(), "yyyy-MM-dd");
-
-  // earliest sensible LMP = 20 weeks ago; latest = today
   const minDate = format(addDays(startOfToday(), -140), "yyyy-MM-dd");
+
+  function fmtWeeks(days: number): string {
+    const w = Math.floor(days / 7);
+    const d = days % 7;
+    if (d === 0) return t("calc.gest_wonly", { w });
+    if (d === 1) return t("calc.gest_wd1", { w });
+    return t("calc.gest_wdx", { w, d });
+  }
+
+  function fmtDate(d: Date): string {
+    return format(d, "d MMMM yyyy", { locale });
+  }
 
   const result = useMemo(() => {
     if (!lmpValue) return null;
@@ -119,10 +117,51 @@ export function PregnancyCalculator() {
     if (isAfter(lmp, startOfToday())) return null;
     const days = differenceInDays(startOfToday(), lmp);
     if (days < 0) return null;
-    return { days, lmp, status: getStatus(days, lmp) };
+    return { days, lmp, status: getStatusData(days, lmp) };
   }, [lmpValue]);
 
   const markerPct = result ? daysToPct(result.days) : null;
+
+  function renderStatusText(status: StatusData): { heading: string; body: string; note?: string } {
+    const { level, days, lmp } = status;
+    const gest = fmtWeeks(days);
+    const gpLastDate   = fmtDate(addDays(lmp, GP_EMA_LAST_DAY));
+    const lastConsDate = fmtDate(addDays(lmp, LAST_CONSULT_DAY));
+    const hardDate     = fmtDate(addDays(lmp, HARD_LIMIT_DAYS));
+    const remaining    = HARD_LIMIT_DAYS - days;
+    const daysToReferral = GP_EMA_LAST_DAY - days;
+
+    if (level === "safe") {
+      return {
+        heading: t("calc.safe_heading", { gest }),
+        body:    t("calc.safe_body",    { gpLastDate }),
+        note:    daysToReferral === 1
+          ? t("calc.safe_note_one")
+          : t("calc.safe_note_other", { count: daysToReferral }),
+      };
+    }
+    if (level === "referral") {
+      return {
+        heading: t("calc.referral_heading", { gest }),
+        body:    t("calc.referral_body",    { lastConsDate, hardDate }),
+        note:    remaining === 1
+          ? t("calc.referral_note_one")
+          : t("calc.referral_note_other", { count: remaining }),
+      };
+    }
+    if (level === "urgent") {
+      return {
+        heading: remaining === 1
+          ? t("calc.urgent_heading_one", { gest })
+          : t("calc.urgent_heading_other", { gest, count: remaining }),
+        body: t("calc.urgent_body", { hardDate }),
+      };
+    }
+    return {
+      heading: t("calc.over_heading", { gest }),
+      body:    t("calc.over_body",    { hardDate }),
+    };
+  }
 
   return (
     <div className="w-full max-w-3xl mx-auto">
@@ -133,8 +172,8 @@ export function PregnancyCalculator() {
             <CalendarDays className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h3 className="font-bold text-foreground text-lg leading-tight">Pregnancy Timeline Calculator</h3>
-            <p className="text-xs text-muted-foreground">Enter your first day of your last period to see your options</p>
+            <h3 className="font-bold text-foreground text-lg leading-tight">{t("calc.title")}</h3>
+            <p className="text-xs text-muted-foreground">{t("calc.subtitle")}</p>
           </div>
         </div>
 
@@ -142,7 +181,7 @@ export function PregnancyCalculator() {
           {/* Date input */}
           <div className="space-y-2">
             <label htmlFor="lmp-input" className="text-sm font-semibold text-foreground">
-              First day of last menstrual period (LMP)
+              {t("calc.lmp_label")}
             </label>
             <input
               id="lmp-input"
@@ -163,20 +202,20 @@ export function PregnancyCalculator() {
                 const widthPct = daysToPct(z.endDay) - leftPct;
                 return (
                   <div
-                    key={z.label}
+                    key={z.legendKey}
                     className={`${z.color} h-full absolute top-0`}
                     style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                    title={z.label}
+                    title={t(z.legendKey)}
                   />
                 );
               })}
 
               {/* Zone labels inside bar */}
-              <span className="absolute text-[10px] font-bold text-white/90 top-1/2 -translate-y-1/2 pointer-events-none select-none" style={{ left: "2%"}}>
-                GP EMA
+              <span className="absolute text-[10px] font-bold text-white/90 top-1/2 -translate-y-1/2 pointer-events-none select-none" style={{ left: "2%" }}>
+                {t("calc.bar_gp")}
               </span>
-              <span className="absolute text-[10px] font-bold text-white/90 top-1/2 -translate-y-1/2 pointer-events-none select-none hidden sm:block" style={{ left: "78%"}}>
-                Specialist
+              <span className="absolute text-[10px] font-bold text-white/90 top-1/2 -translate-y-1/2 pointer-events-none select-none hidden sm:block" style={{ left: "78%" }}>
+                {t("calc.bar_specialist")}
               </span>
 
               {/* Milestone lines */}
@@ -209,7 +248,7 @@ export function PregnancyCalculator() {
                       <div className="w-2 h-2 rounded-full bg-foreground" />
                     </div>
                     <span className="absolute top-6 text-[10px] font-bold text-foreground whitespace-nowrap bg-background/90 px-1 rounded shadow">
-                      You
+                      {t("calc.you_marker")}
                     </span>
                   </div>
                 </motion.div>
@@ -236,62 +275,61 @@ export function PregnancyCalculator() {
 
           {/* Legend */}
           <div className="flex flex-wrap gap-3 text-xs">
-            {[
-              { color: "bg-emerald-400", label: "GP EMA (up to 9+6 weeks)" },
-              { color: "bg-amber-400",   label: "Specialist needed (10–11+4w)" },
-              { color: "bg-orange-500",  label: "Urgent — 3-day wait applies" },
-              { color: "bg-slate-300 dark:bg-slate-600", label: "Beyond 12-week limit" },
-            ].map((l) => (
-              <div key={l.label} className="flex items-center gap-1.5">
-                <div className={`w-3 h-3 rounded-sm shrink-0 ${l.color}`} />
-                <span className="text-muted-foreground">{l.label}</span>
+            {ZONES.map((z) => (
+              <div key={z.legendKey} className="flex items-center gap-1.5">
+                <div className={`w-3 h-3 rounded-sm shrink-0 ${z.color}`} />
+                <span className="text-muted-foreground">{t(z.legendKey)}</span>
               </div>
             ))}
           </div>
 
           {/* Result panel */}
           <AnimatePresence mode="wait">
-            {result && (
-              <motion.div
-                key={result.days}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
-                className={`rounded-2xl border-2 p-4 ${result.status.bg} ${result.status.border}`}
-              >
-                <div className="flex items-start gap-3 mb-2">
-                  {result.status.icon}
-                  <p className={`font-bold text-sm leading-snug ${result.status.headingColor}`}>
-                    {result.status.heading}
+            {result && (() => {
+              const { heading, body, note } = renderStatusText(result.status);
+              const { bg, border, headingColor, icon, level } = result.status;
+              return (
+                <motion.div
+                  key={result.days}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25 }}
+                  className={`rounded-2xl border-2 p-4 ${bg} ${border}`}
+                >
+                  <div className="flex items-start gap-3 mb-2">
+                    {icon}
+                    <p className={`font-bold text-sm leading-snug ${headingColor}`}>
+                      {heading}
+                    </p>
+                  </div>
+                  <p className="text-sm text-foreground/80 leading-relaxed mb-2">
+                    {body}
                   </p>
-                </div>
-                <p className="text-sm text-foreground/80 leading-relaxed mb-2">
-                  {result.status.body}
-                </p>
-                {result.status.note && (
-                  <p className={`text-xs font-semibold ${result.status.headingColor}`}>
-                    {result.status.note}
-                  </p>
-                )}
+                  {note && (
+                    <p className={`text-xs font-semibold ${headingColor}`}>
+                      {note}
+                    </p>
+                  )}
 
-                {/* CTA */}
-                {(result.status.level === "urgent" || result.status.level === "referral") && (
-                  <a
-                    href="tel:1800828010"
-                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-                  >
-                    <PhoneCall className="w-4 h-4" />
-                    My Options: 1800 828 010
-                  </a>
-                )}
-              </motion.div>
-            )}
+                  {/* CTA */}
+                  {(level === "urgent" || level === "referral") && (
+                    <a
+                      href="tel:1800828010"
+                      className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                    >
+                      <PhoneCall className="w-4 h-4" />
+                      {t("calc.cta_phone")}
+                    </a>
+                  )}
+                </motion.div>
+              );
+            })()}
           </AnimatePresence>
 
           {/* Disclaimer */}
           <p className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3">
-            This calculator is for guidance only. Dates are based on your stated LMP and may differ from clinical gestational age confirmed by ultrasound. Always confirm timing with a qualified healthcare professional. The mandatory 3-day waiting period applies between certification and treatment under the Health (Regulation of Termination of Pregnancy) Act 2018.
+            {t("calc.disclaimer")}
           </p>
         </div>
       </div>
